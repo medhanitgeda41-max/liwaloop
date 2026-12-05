@@ -37,7 +37,24 @@
   <div class="tabs">
     <button id="tabVisitor" class="on" onclick="showTab('visitor')" data-t="visitorTab"></button>
     <button id="tabSeller" onclick="showTab('seller')" data-t="sellerTab"></button>
+    <button id="tabStaff" onclick="showTab('staff')" data-t="staffTab"></button>
   </div>
+
+  <!-- ================= STAFF ================= -->
+  <section id="staff" class="hidden">
+    <div id="stLogin" class="box">
+      <h2 data-t="staffTitle"></h2>
+      <label data-t="staffCode"></label><input id="stCode" type="password">
+      <div class="row"><button onclick="staffLogin()" data-t="login"></button></div>
+      <div class="msg" id="stLoginMsg"></div>
+    </div>
+    <div id="stHome" class="hidden">
+      <div class="box"><h2 data-t="pendingTitle"></h2><div id="stPending" class="muted"></div></div>
+      <div class="box"><h2 data-t="stationsTitle"></h2><div id="stStations" class="muted"></div>
+        <div class="row"><button class="light" onclick="loadStaff()" data-t="refresh"></button>
+          <button class="light" onclick="staffLogout()" data-t="logout"></button></div></div>
+    </div>
+  </section>
 
   <!-- ================= VISITOR ================= -->
   <section id="visitor">
@@ -90,6 +107,12 @@
       <div class="box"><h2 data-t="sStats"></h2>
         <div class="stat" id="sFans">0</div><div class="muted" data-t="sFansHelp"></div>
         <p><span data-t="yourStation"></span> <b id="sStation">-</b></p>
+        <div id="hasStation" class="row hidden"><button class="red" onclick="returnStation()" data-t="returnBtn"></button></div>
+        <div id="noStationBox" class="hidden">
+          <label data-t="stationId"></label><input id="lStation" placeholder="ST01">
+          <div class="row"><button onclick="linkStation()" data-t="linkBtn"></button></div>
+        </div>
+        <div class="msg" id="stMsg"></div>
         <h3 style="margin-top:12px" data-t="tapsTitle"></h3>
         <div id="sTaps" class="muted"></div>
         <div class="row"><button class="light" onclick="loadSeller()" data-t="refresh"></button></div>
@@ -128,6 +151,7 @@
 <script>
 // ------------------ CHANGE THIS ------------------
 const DB = "https://liwaloop-default-rtdb.firebaseio.com";
+const STAFF_CODE = "liwa2026";   // staff password for the Staff page (change it; demo-level only)
 // --------------------------------------------------
 
 const T = {
@@ -151,6 +175,12 @@ const T = {
    borrowQ:"Have you borrowed a LiwaLoop station?", yes:"Yes", no:"No",
    contactStaff:"Please contact a LiwaLoop staff member to borrow a station, then come back to register.",
    stationId:"Station ID (on the sticker on the station)", stationHelp:"Example: ST01. Taps on this station will be linked to you.",
+   staffTab:"Staff", staffTitle:"LiwaLoop staff", staffCode:"Staff code", errStaff:"Wrong staff code.",
+   pendingTitle:"Stations waiting to be returned", stationsTitle:"All stations", noPending:"No returns waiting.",
+   noStations:"No stations in use.", confirmBtn:"Confirm returned", freeBtn:"Free station", requestedAt:"requested",
+   inUseBy:"in use by", pendingReturn:"Return requested: please hand the station to LiwaLoop staff. It stays linked to you until staff confirm.",
+   returnBtn:"Return station", linkBtn:"Link a station", returned:"Station returned. Your past visitors stay saved.",
+   linked:"Station linked ✓", confirmReturn:"Return this station? New taps will no longer come to you.",
    tapsTitle:"Who tapped your station", visitor:"Visitor", noTaps:"No taps yet.", refresh:"Refresh",
    yourStation:"Your station:", errStation:"Enter a valid Station ID, for example ST01.",
    errStationTaken:"This station is registered to another seller. Please contact LiwaLoop staff.",
@@ -175,6 +205,12 @@ const T = {
    borrowQ:"هل استعرت جهاز LiwaLoop؟", yes:"نعم", no:"لا",
    contactStaff:"يرجى التواصل مع أحد موظفي LiwaLoop لاستعارة جهاز، ثم عد للتسجيل.",
    stationId:"رقم الجهاز (على الملصق الموجود على الجهاز)", stationHelp:"مثال: ST01. ستُربط بك كل التمريرات على هذا الجهاز.",
+   staffTab:"الموظفون", staffTitle:"موظفو LiwaLoop", staffCode:"رمز الموظف", errStaff:"رمز الموظف غير صحيح.",
+   pendingTitle:"أجهزة بانتظار الإرجاع", stationsTitle:"كل الأجهزة", noPending:"لا توجد أجهزة بانتظار الإرجاع.",
+   noStations:"لا توجد أجهزة مستخدمة.", confirmBtn:"تأكيد الاستلام", freeBtn:"تحرير الجهاز", requestedAt:"طُلب",
+   inUseBy:"مستخدم من", pendingReturn:"تم طلب الإرجاع: يرجى تسليم الجهاز لموظفي LiwaLoop. يبقى مربوطًا بك حتى يؤكد الموظف الاستلام.",
+   returnBtn:"إرجاع الجهاز", linkBtn:"ربط جهاز", returned:"تم إرجاع الجهاز. يبقى زوارك السابقون محفوظين.",
+   linked:"تم ربط الجهاز ✓", confirmReturn:"هل تريد إرجاع هذا الجهاز؟ لن تصلك التمريرات الجديدة.",
    tapsTitle:"من مرّر السوار عند جهازك", visitor:"زائر", noTaps:"لا توجد تمريرات بعد.", refresh:"تحديث",
    yourStation:"جهازك:", errStation:"أدخل رقم جهاز صحيح، مثل ST01.",
    errStationTaken:"هذا الجهاز مسجّل لبائع آخر. يرجى التواصل مع موظفي LiwaLoop.",
@@ -210,10 +246,13 @@ function applyLang() {
 }
 function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); }
 function showTab(which) {
-  $("visitor").classList.toggle("hidden", which !== "visitor");
-  $("seller").classList.toggle("hidden", which !== "seller");
-  $("tabVisitor").classList.toggle("on", which === "visitor");
-  $("tabSeller").classList.toggle("on", which === "seller");
+  for (const s of ["visitor", "seller", "staff"]) {
+    $(s).classList.toggle("hidden", which !== s);
+    $("tab" + s[0].toUpperCase() + s.slice(1)).classList.toggle("on", which === s);
+  }
+  if (which === "staff" && sessionStorage.getItem("staff")) {
+    $("stLogin").classList.add("hidden"); $("stHome").classList.remove("hidden"); loadStaff();
+  }
 }
 function logout() { session = null; localStorage.removeItem("session");
   ["vHome","sHome"].forEach(i => $(i).classList.add("hidden"));
@@ -305,6 +344,11 @@ async function loadSeller() {
   $("pWa").value = p.whatsapp || ""; $("pPhoto").value = p.photo || "";
   $("sFans").textContent = Object.keys(s.fans || {}).length;
   $("sStation").textContent = s.station || "-";
+  $("hasStation").classList.toggle("hidden", !s.station);
+  $("noStationBox").classList.toggle("hidden", !!s.station);
+  if (s.station && await db(`returnRequests/${s.station}`)) {
+    $("stMsg").textContent = t("pendingReturn"); $("hasStation").classList.add("hidden");
+  }
   const taps = Object.values(s.taps || {}).sort((a, b) => String(b.time).localeCompare(String(a.time)));
   $("sTaps").innerHTML = taps.length ? taps.map(x =>
     `<div class="row" style="margin:0;padding:6px 0;border-bottom:1px solid #eee;justify-content:space-between">
@@ -340,6 +384,60 @@ async function addProduct() {
     $("nMsg").textContent = t("saved"); renderSellerProducts();
   } catch (e) { $("nMsg").textContent = t("errNet"); }
 }
+// Seller asks to return: staff must confirm before the station is freed
+async function returnStation() {
+  if (!confirm(t("confirmReturn"))) return;
+  try {
+    const st = await db(`sellers/${session.id}/station`);
+    if (!st) return;
+    await db(`returnRequests/${st}`, "PUT", { seller: session.id, requested: new Date().toISOString() });
+    $("stMsg").textContent = t("pendingReturn"); loadSeller();
+  } catch (e) { $("stMsg").textContent = t("errNet"); }
+}
+
+// ---------- staff ----------
+function staffLogin() {
+  if ($("stCode").value !== STAFF_CODE) return $("stLoginMsg").textContent = t("errStaff");
+  sessionStorage.setItem("staff", "1"); $("stLoginMsg").textContent = "";
+  $("stLogin").classList.add("hidden"); $("stHome").classList.remove("hidden"); loadStaff();
+}
+function staffLogout() {
+  sessionStorage.removeItem("staff"); $("stHome").classList.add("hidden"); $("stLogin").classList.remove("hidden");
+}
+async function loadStaff() {
+  const stations = await db("stations") || {}, requests = await db("returnRequests") || {};
+  const pend = Object.entries(requests);
+  $("stPending").innerHTML = pend.length ? pend.map(([st, r]) =>
+    `<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:6px 0">
+       <span><b>${esc(st)}</b> · ${esc(r.seller)} · ${t("requestedAt")} <span dir="ltr">${esc(String(r.requested).slice(0, 16).replace("T", " "))}</span></span>
+       <button onclick="staffFree('${esc(st)}')">${t("confirmBtn")}</button></div>`).join("") : t("noPending");
+  const all = Object.entries(stations);
+  $("stStations").innerHTML = all.length ? all.map(([st, s]) =>
+    `<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:6px 0">
+       <span><b>${esc(st)}</b> · ${t("inUseBy")} ${esc(s.seller)}</span>
+       <button class="light" onclick="staffFree('${esc(st)}')">${t("freeBtn")}</button></div>`).join("") : t("noStations");
+}
+async function staffFree(st) {
+  const s = await db(`stations/${st}`);
+  if (s && s.seller) {
+    if ((await db(`sellers/${s.seller}/station`)) === st) await db(`sellers/${s.seller}/station`, "DELETE");
+    await db(`stationHistory/${st}`, "POST", { seller: s.seller, from: s.since || "", returned: new Date().toISOString() });
+  }
+  await db(`stations/${st}`, "DELETE");
+  await db(`returnRequests/${st}`, "DELETE");
+  loadStaff();
+}
+async function linkStation() {
+  const st = $("lStation").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^ST\d+$/.test(st)) return $("stMsg").textContent = t("errStation");
+  try {
+    const owner = await db(`stations/${st}/seller`);
+    if (owner && owner !== session.id) return $("stMsg").textContent = t("errStationTaken");
+    await db(`stations/${st}`, "PUT", { seller: session.id, since: new Date().toISOString() });
+    await db(`sellers/${session.id}/station`, "PUT", st);
+    $("lStation").value = ""; $("stMsg").textContent = t("linked"); loadSeller();
+  } catch (e) { $("stMsg").textContent = t("errNet"); }
+}
 async function delProduct(key) { await db(`sellers/${session.id}/products/${key}`, "DELETE"); renderSellerProducts(); }
 
 // ---------- start ----------
@@ -351,3 +449,4 @@ try {
 } catch (e) { session = null; }
 </script>
 </body>
+</html>
