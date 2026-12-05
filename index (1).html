@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiwaLoop</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; margin: 0; background: #f6f1e7; color: #2b2b2b; }
+  header { background: #8a5a2b; color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  header b { font-size: 20px; }
+  header button { background: #fff; color: #8a5a2b; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px; }
+  .tabs { display: flex; gap: 8px; margin: 8px 0 12px; }
+  .tabs button { flex: 1; background: #e6d8c3; color: #5a3a1a; }
+  .tabs button.on { background: #8a5a2b; color: #fff; }
+  .box { background: #fff; border-radius: 12px; padding: 14px; margin: 10px 0; box-shadow: 0 1px 3px #0002; }
+  h2 { font-size: 18px; margin: 0 0 10px; } h3 { margin: 0 0 4px; }
+  label { display: block; font-size: 14px; margin: 8px 0 3px; color: #555; }
+  input, textarea { width: 100%; font-size: 16px; padding: 9px; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; }
+  textarea { min-height: 60px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button { font-size: 16px; padding: 10px 14px; border: 0; border-radius: 8px; background: #8a5a2b; color: #fff; cursor: pointer; }
+  button.light { background: #e6d8c3; color: #5a3a1a; } button.red { background: #b3261e; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .muted { color: #666; font-size: 14px; } .msg { color: #b3261e; font-size: 14px; min-height: 18px; }
+  .product { border-top: 1px solid #eee; padding: 10px 0; display: flex; gap: 10px; }
+  .product img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; background: #eee; }
+  .wa { display: inline-block; margin-top: 6px; background: #25d366; color: #fff; padding: 7px 10px; border-radius: 8px; text-decoration: none; font-size: 14px; }
+  .stat { font-size: 28px; font-weight: 700; color: #8a5a2b; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header><b>LiwaLoop</b><button id="langBtn" onclick="toggleLang()">العربية</button></header>
+<main>
+  <div class="tabs">
+    <button id="tabVisitor" class="on" onclick="showTab('visitor')" data-t="visitorTab"></button>
+    <button id="tabSeller" onclick="showTab('seller')" data-t="sellerTab"></button>
+    <button id="tabStaff" onclick="showTab('staff')" data-t="staffTab"></button>
+  </div>
+
+  <!-- ================= STAFF ================= -->
+  <section id="staff" class="hidden">
+    <div id="stLogin" class="box">
+      <h2 data-t="staffTitle"></h2>
+      <label data-t="staffCode"></label><input id="stCode" type="password">
+      <div class="row"><button onclick="staffLogin()" data-t="login"></button></div>
+      <div class="msg" id="stLoginMsg"></div>
+    </div>
+    <div id="stHome" class="hidden">
+      <div class="box"><h2 data-t="pendingTitle"></h2><div id="stPending" class="muted"></div></div>
+      <div class="box"><h2 data-t="stationsTitle"></h2><div id="stStations" class="muted"></div>
+        <div class="row"><button class="light" onclick="loadStaff()" data-t="refresh"></button>
+          <button class="light" onclick="staffLogout()" data-t="logout"></button></div></div>
+    </div>
+  </section>
+
+  <!-- ================= VISITOR ================= -->
+  <section id="visitor">
+    <div id="vLogin" class="box">
+      <h2 data-t="vLoginTitle"></h2>
+      <p class="muted" data-t="vLoginHelp"></p>
+      <label data-t="code"></label><input id="vCode" placeholder="A3F21C09">
+      <label data-t="pin"></label><input id="vPin" type="password" inputmode="numeric">
+      <div class="row"><button onclick="visitorLogin()" data-t="login"></button></div>
+      <div class="msg" id="vMsg"></div>
+    </div>
+    <div id="vHome" class="hidden">
+      <div class="box"><h2 data-t="vSavedTitle"></h2><p class="muted" id="vWho"></p>
+        <div class="row"><button class="light" onclick="logout()" data-t="logout"></button></div></div>
+      <div id="vList"></div>
+    </div>
+  </section>
+
+  <!-- ================= SELLER ================= -->
+  <section id="seller" class="hidden">
+    <div id="sLogin" class="box">
+      <h2 data-t="sLoginTitle"></h2>
+      <label data-t="sellerId"></label><input id="sId" placeholder="honey">
+      <p class="muted" data-t="sellerIdHelp"></p>
+      <label data-t="password"></label><input id="sPass" type="password">
+      <div class="row"><button onclick="sellerLogin(false)" data-t="login"></button></div>
+      <div class="msg" id="sMsg"></div>
+    </div>
+
+    <div id="sRegister" class="box">
+      <h2 data-t="regTitle"></h2>
+      <p class="muted" data-t="regHelp"></p>
+      <label data-t="borrowQ"></label>
+      <div class="row">
+        <button class="light" id="borrowYes" onclick="setBorrowed(true)" data-t="yes"></button>
+        <button class="light" id="borrowNo" onclick="setBorrowed(false)" data-t="no"></button>
+      </div>
+      <p id="noStation" class="msg hidden" data-t="contactStaff"></p>
+      <div id="regFields" class="hidden">
+        <label data-t="stationId"></label><input id="rStation" placeholder="ST01">
+        <p class="muted" data-t="stationHelp"></p>
+        <label data-t="sellerId"></label><input id="rId" placeholder="honey">
+        <label data-t="password"></label><input id="rPass" type="password">
+        <div class="row"><button onclick="sellerRegister()" data-t="register"></button></div>
+      </div>
+      <div class="msg" id="rMsg"></div>
+    </div>
+
+    <div id="sHome" class="hidden">
+      <div class="box"><h2 data-t="sStats"></h2>
+        <div class="stat" id="sFans">0</div><div class="muted" data-t="sFansHelp"></div>
+        <p><span data-t="yourStation"></span> <b id="sStation">-</b></p>
+        <div id="hasStation" class="row hidden"><button class="red" onclick="returnStation()" data-t="returnBtn"></button></div>
+        <div id="noStationBox" class="hidden">
+          <label data-t="stationId"></label><input id="lStation" placeholder="ST01">
+          <div class="row"><button onclick="linkStation()" data-t="linkBtn"></button></div>
+        </div>
+        <div class="msg" id="stMsg"></div>
+        <h3 style="margin-top:12px" data-t="tapsTitle"></h3>
+        <div id="sTaps" class="muted"></div>
+        <div class="row"><button class="light" onclick="loadSeller()" data-t="refresh"></button></div>
+        <div class="row"><button class="light" onclick="logout()" data-t="logout"></button></div></div>
+
+      <div class="box"><h2 data-t="sProfile"></h2>
+        <div class="two"><div><label data-t="nameEn"></label><input id="pNameEn"></div>
+                         <div><label data-t="nameAr"></label><input id="pNameAr" dir="rtl"></div></div>
+        <div class="two"><div><label data-t="aboutEn"></label><textarea id="pAboutEn"></textarea></div>
+                         <div><label data-t="aboutAr"></label><textarea id="pAboutAr" dir="rtl"></textarea></div></div>
+        <div class="two"><div><label data-t="placeEn"></label><input id="pPlaceEn"></div>
+                         <div><label data-t="placeAr"></label><input id="pPlaceAr" dir="rtl"></div></div>
+        <label data-t="whatsapp"></label><input id="pWa" placeholder="971501234567" inputmode="numeric">
+        <label data-t="photo"></label><input id="pPhoto" placeholder="https://...">
+        <div class="row"><button onclick="saveProfile()" data-t="save"></button></div>
+        <div class="msg" id="pMsg"></div>
+      </div>
+
+      <div class="box"><h2 data-t="sProducts"></h2>
+        <div id="sProductList"></div>
+        <h3 style="margin-top:12px" data-t="addProduct"></h3>
+        <div class="two"><div><label data-t="nameEn"></label><input id="nNameEn"></div>
+                         <div><label data-t="nameAr"></label><input id="nNameAr" dir="rtl"></div></div>
+        <div class="two"><div><label data-t="descEn"></label><input id="nDescEn"></div>
+                         <div><label data-t="descAr"></label><input id="nDescAr" dir="rtl"></div></div>
+        <div class="two"><div><label data-t="price"></label><input id="nPrice" inputmode="decimal"></div>
+                         <div><label data-t="size"></label><input id="nSize" placeholder="500 g"></div></div>
+        <label data-t="photo"></label><input id="nPhoto" placeholder="https://...">
+        <div class="row"><button onclick="addProduct()" data-t="add"></button></div>
+        <div class="msg" id="nMsg"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ------------------ CHANGE THIS ------------------
+const DB = "https://liwaloop-default-rtdb.firebaseio.com";
+const STAFF_CODE = "liwa2026";   // staff password for the Staff page (change it; demo-level only)
+// --------------------------------------------------
+
+const T = {
+ en: { visitorTab:"I'm a visitor", sellerTab:"I'm a seller",
+   vLoginTitle:"See what you saved", vLoginHelp:"Enter the code on your wristband. The first time, choose a 4-digit PIN.",
+   code:"Wristband code", pin:"PIN", login:"Log in", logout:"Log out", register:"Register new seller",
+   vSavedTitle:"Sellers you tapped at the festival", savedOn:"Saved", noSaved:"You have not tapped any seller yet.",
+   order:"Order on WhatsApp", sLoginTitle:"Seller login", sellerId:"Seller ID (short name, English letters)",
+   sellerIdHelp:"This ID is set on the stall's station so taps reach you.", password:"Password",
+   sStats:"Visitors who saved you", sFansHelp:"wristbands tapped at your stall", sProfile:"Your profile",
+   nameEn:"Name (English)", nameAr:"Name (Arabic)", aboutEn:"About (English)", aboutAr:"About (Arabic)",
+   placeEn:"Location (English)", placeAr:"Location (Arabic)", whatsapp:"WhatsApp number (with 971, no +)",
+   photo:"Photo link (optional)", save:"Save", saved:"Saved ✓", sProducts:"Your products", addProduct:"Add a product",
+   descEn:"Description (English)", descAr:"Description (Arabic)", price:"Price (AED)", size:"Size",
+   add:"Add product", del:"Delete", aed:"AED",
+   errFill:"Please fill in the code and PIN.", errPin:"Wrong PIN.", errNoCard:"This wristband has not been tapped yet.",
+   errSeller:"Seller ID and password needed (password 4+ characters).", errExists:"This seller ID is taken.",
+   errNoSeller:"Seller not found. Register first.", errPass:"Wrong password.", errNet:"No connection to the database.",
+   errProduct:"Add at least a name and a price.",
+   regTitle:"New seller? Register", regHelp:"To receive visitors, you need a LiwaLoop station at your stall.",
+   borrowQ:"Have you borrowed a LiwaLoop station?", yes:"Yes", no:"No",
+   contactStaff:"Please contact a LiwaLoop staff member to borrow a station, then come back to register.",
+   stationId:"Station ID (on the sticker on the station)", stationHelp:"Example: ST01. Taps on this station will be linked to you.",
+   staffTab:"Staff", staffTitle:"LiwaLoop staff", staffCode:"Staff code", errStaff:"Wrong staff code.",
+   pendingTitle:"Stations waiting to be returned", stationsTitle:"All stations", noPending:"No returns waiting.",
+   noStations:"No stations in use.", confirmBtn:"Confirm returned", freeBtn:"Free station", requestedAt:"requested",
+   inUseBy:"in use by", pendingReturn:"Return requested: please hand the station to LiwaLoop staff. It stays linked to you until staff confirm.",
+   returnBtn:"Return station", linkBtn:"Link a station", returned:"Station returned. Your past visitors stay saved.",
+   linked:"Station linked ✓", confirmReturn:"Return this station? New taps will no longer come to you.",
+   tapsTitle:"Who tapped your station", visitor:"Visitor", noTaps:"No taps yet.", refresh:"Refresh",
+   yourStation:"Your station:", errStation:"Enter a valid Station ID, for example ST01.",
+   errStationTaken:"This station is registered to another seller. Please contact LiwaLoop staff.",
+   waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the Liwa festival with LiwaLoop (code ${c}). I would like to order.` },
+ ar: { visitorTab:"أنا زائر", sellerTab:"أنا بائع",
+   vLoginTitle:"شاهد ما حفظته", vLoginHelp:"أدخل الرمز المكتوب على سوارك. في المرة الأولى اختر رقمًا سريًا من 4 أرقام.",
+   code:"رمز السوار", pin:"الرقم السري", login:"دخول", logout:"خروج", register:"تسجيل بائع جديد",
+   vSavedTitle:"البائعون الذين زرتهم في المهرجان", savedOn:"تم الحفظ", noSaved:"لم تقم بزيارة أي بائع بعد.",
+   order:"اطلب عبر واتساب", sLoginTitle:"دخول البائع", sellerId:"معرّف البائع (اسم قصير بالأحرف الإنجليزية)",
+   sellerIdHelp:"يُضبط هذا المعرّف على جهاز الكشك لتصلك الزيارات.", password:"كلمة المرور",
+   sStats:"الزوار الذين حفظوا منتجاتك", sFansHelp:"سوار تم تمريره عند كشكك", sProfile:"ملفك التعريفي",
+   nameEn:"الاسم (إنجليزي)", nameAr:"الاسم (عربي)", aboutEn:"نبذة (إنجليزي)", aboutAr:"نبذة (عربي)",
+   placeEn:"الموقع (إنجليزي)", placeAr:"الموقع (عربي)", whatsapp:"رقم واتساب (يبدأ بـ 971 بدون +)",
+   photo:"رابط صورة (اختياري)", save:"حفظ", saved:"تم الحفظ ✓", sProducts:"منتجاتك", addProduct:"إضافة منتج",
+   descEn:"الوصف (إنجليزي)", descAr:"الوصف (عربي)", price:"السعر (درهم)", size:"الحجم",
+   add:"إضافة المنتج", del:"حذف", aed:"درهم",
+   errFill:"يرجى إدخال الرمز والرقم السري.", errPin:"الرقم السري غير صحيح.", errNoCard:"لم يتم استخدام هذا السوار بعد.",
+   errSeller:"أدخل المعرّف وكلمة المرور (4 أحرف على الأقل).", errExists:"هذا المعرّف مستخدم.",
+   errNoSeller:"البائع غير موجود. سجّل أولاً.", errPass:"كلمة المرور غير صحيحة.", errNet:"لا يوجد اتصال بقاعدة البيانات.",
+   errProduct:"أدخل اسم المنتج والسعر على الأقل.",
+   regTitle:"بائع جديد؟ سجّل الآن", regHelp:"لاستقبال الزوار تحتاج إلى جهاز LiwaLoop في كشكك.",
+   borrowQ:"هل استعرت جهاز LiwaLoop؟", yes:"نعم", no:"لا",
+   contactStaff:"يرجى التواصل مع أحد موظفي LiwaLoop لاستعارة جهاز، ثم عد للتسجيل.",
+   stationId:"رقم الجهاز (على الملصق الموجود على الجهاز)", stationHelp:"مثال: ST01. ستُربط بك كل التمريرات على هذا الجهاز.",
+   staffTab:"الموظفون", staffTitle:"موظفو LiwaLoop", staffCode:"رمز الموظف", errStaff:"رمز الموظف غير صحيح.",
+   pendingTitle:"أجهزة بانتظار الإرجاع", stationsTitle:"كل الأجهزة", noPending:"لا توجد أجهزة بانتظار الإرجاع.",
+   noStations:"لا توجد أجهزة مستخدمة.", confirmBtn:"تأكيد الاستلام", freeBtn:"تحرير الجهاز", requestedAt:"طُلب",
+   inUseBy:"مستخدم من", pendingReturn:"تم طلب الإرجاع: يرجى تسليم الجهاز لموظفي LiwaLoop. يبقى مربوطًا بك حتى يؤكد الموظف الاستلام.",
+   returnBtn:"إرجاع الجهاز", linkBtn:"ربط جهاز", returned:"تم إرجاع الجهاز. يبقى زوارك السابقون محفوظين.",
+   linked:"تم ربط الجهاز ✓", confirmReturn:"هل تريد إرجاع هذا الجهاز؟ لن تصلك التمريرات الجديدة.",
+   tapsTitle:"من مرّر السوار عند جهازك", visitor:"زائر", noTaps:"لا توجد تمريرات بعد.", refresh:"تحديث",
+   yourStation:"جهازك:", errStation:"أدخل رقم جهاز صحيح، مثل ST01.",
+   errStationTaken:"هذا الجهاز مسجّل لبائع آخر. يرجى التواصل مع موظفي LiwaLoop.",
+   waMsg:(p,s,c)=>`مرحبًا ${s}، حفظت منتج ${p} في مهرجان ليوا عبر LiwaLoop (الرمز ${c}). أرغب في الطلب.` }
+};
+let lang = localStorage.getItem("lang") || "en";
+let session = null;   // {type:"visitor", code} or {type:"seller", id}
+
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick = (o, k) => (lang === "ar" ? (o[k + "Ar"] || o[k + "En"]) : (o[k + "En"] || o[k + "Ar"])) || "";
+
+async function db(path, method = "GET", body) {
+  const r = await fetch(`${DB}/${path}.json`, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function hash(s) {   // demo-level protection: store a SHA-256 hash, never the plain PIN/password
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("liwaloop:" + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+const cleanId = s => s.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+// ---------- language ----------
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  if (session?.type === "visitor") renderVisitor();
+  if (session?.type === "seller") renderSellerProducts();
+}
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); }
+function showTab(which) {
+  for (const s of ["visitor", "seller", "staff"]) {
+    $(s).classList.toggle("hidden", which !== s);
+    $("tab" + s[0].toUpperCase() + s.slice(1)).classList.toggle("on", which === s);
+  }
+  if (which === "staff" && sessionStorage.getItem("staff")) {
+    $("stLogin").classList.add("hidden"); $("stHome").classList.remove("hidden"); loadStaff();
+  }
+}
+function logout() { session = null; localStorage.removeItem("session");
+  ["vHome","sHome"].forEach(i => $(i).classList.add("hidden"));
+  ["vLogin","sLogin","sRegister"].forEach(i => $(i).classList.remove("hidden")); }
+
+// ---------- visitor ----------
+async function visitorLogin() {
+  const code = $("vCode").value.trim().toUpperCase(), pin = $("vPin").value.trim();
+  if (!code || !pin) return $("vMsg").textContent = t("errFill");
+  try {
+    const card = await db(`cards/${code}`);
+    if (!card) return $("vMsg").textContent = t("errNoCard");
+    const h = await hash(code + pin);
+    if (!card.pinHash) await db(`cards/${code}/pinHash`, "PUT", h);       // first login sets the PIN
+    else if (card.pinHash !== h) return $("vMsg").textContent = t("errPin");
+    session = { type: "visitor", code }; localStorage.setItem("session", JSON.stringify(session));
+    $("vMsg").textContent = ""; $("vLogin").classList.add("hidden"); $("vHome").classList.remove("hidden");
+    renderVisitor();
+  } catch (e) { $("vMsg").textContent = t("errNet"); }
+}
+async function renderVisitor() {
+  const code = session.code;
+  $("vWho").textContent = `${t("code")}: ${code}`;
+  const saved = await db(`cards/${code}/saved`) || {};
+  const ids = Object.keys(saved);
+  if (!ids.length) return $("vList").innerHTML = `<div class="box">${t("noSaved")}</div>`;
+  let html = "";
+  for (const id of ids) {
+    const s = await db(`sellers/${id}`); if (!s) continue;
+    const p = s.profile || {}, sname = pick(p, "name") || id;
+    html += `<div class="box">${p.photo ? `<img src="${esc(p.photo)}" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px">` : ""}
+      <h3>${esc(sname)}</h3><div class="muted">${esc(pick(p, "place"))} · ${t("savedOn")} ${esc(String(saved[id]).replace("T", " "))}</div>
+      <p>${esc(pick(p, "about"))}</p>`;
+    for (const pr of Object.values(s.products || {})) {
+      const pname = pick(pr, "name");
+      const wa = p.whatsapp ? `<a class="wa" target="_blank" href="https://wa.me/${esc(p.whatsapp)}?text=${encodeURIComponent(t("waMsg")(pname, sname, code))}">${t("order")}</a>` : "";
+      html += `<div class="product">${pr.photo ? `<img src="${esc(pr.photo)}">` : ""}<div>
+        <b>${esc(pname)}</b> ${pr.size ? "· " + esc(pr.size) : ""}<div>${esc(pick(pr, "desc"))}</div>
+        <div><b>${esc(pr.price)} ${t("aed")}</b></div>${wa}</div></div>`;
+    }
+    html += `</div>`;
+  }
+  $("vList").innerHTML = html;
+}
+
+// ---------- seller ----------
+function openSellerHome(id) {
+  session = { type: "seller", id }; localStorage.setItem("session", JSON.stringify(session));
+  ["sLogin", "sRegister"].forEach(i => $(i).classList.add("hidden"));
+  $("sHome").classList.remove("hidden");
+  loadSeller();
+}
+async function sellerLogin() {
+  const id = cleanId($("sId").value), pass = $("sPass").value;
+  if (!id || pass.length < 4) return $("sMsg").textContent = t("errSeller");
+  try {
+    const existing = await db(`sellers/${id}/passHash`);
+    if (!existing) return $("sMsg").textContent = t("errNoSeller");
+    if (existing !== await hash(id + pass)) return $("sMsg").textContent = t("errPass");
+    $("sMsg").textContent = ""; openSellerHome(id);
+  } catch (e) { $("sMsg").textContent = t("errNet"); }
+}
+function setBorrowed(yes) {
+  $("borrowYes").classList.toggle("on", yes); $("borrowNo").classList.toggle("on", !yes);
+  $("borrowYes").className = yes ? "" : "light"; $("borrowNo").className = yes ? "light" : "";
+  $("regFields").classList.toggle("hidden", !yes);
+  $("noStation").classList.toggle("hidden", yes);
+}
+async function sellerRegister() {
+  const station = $("rStation").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const id = cleanId($("rId").value), pass = $("rPass").value;
+  if (!/^ST\d+$/.test(station)) return $("rMsg").textContent = t("errStation");
+  if (!id || pass.length < 4) return $("rMsg").textContent = t("errSeller");
+  try {
+    if (await db(`sellers/${id}/passHash`)) return $("rMsg").textContent = t("errExists");
+    const owner = await db(`stations/${station}/seller`);
+    if (owner && owner !== id) return $("rMsg").textContent = t("errStationTaken");
+    await db(`sellers/${id}/passHash`, "PUT", await hash(id + pass));
+    await db(`sellers/${id}/station`, "PUT", station);
+    await db(`stations/${station}`, "PUT", { seller: id, since: new Date().toISOString() });
+    $("rMsg").textContent = ""; openSellerHome(id);
+  } catch (e) { $("rMsg").textContent = t("errNet"); }
+}
+async function loadSeller() {
+  const s = await db(`sellers/${session.id}`) || {}, p = s.profile || {};
+  $("pNameEn").value = p.nameEn || ""; $("pNameAr").value = p.nameAr || "";
+  $("pAboutEn").value = p.aboutEn || ""; $("pAboutAr").value = p.aboutAr || "";
+  $("pPlaceEn").value = p.placeEn || ""; $("pPlaceAr").value = p.placeAr || "";
+  $("pWa").value = p.whatsapp || ""; $("pPhoto").value = p.photo || "";
+  $("sFans").textContent = Object.keys(s.fans || {}).length;
+  $("sStation").textContent = s.station || "-";
+  $("hasStation").classList.toggle("hidden", !s.station);
+  $("noStationBox").classList.toggle("hidden", !!s.station);
+  if (s.station && await db(`returnRequests/${s.station}`)) {
+    $("stMsg").textContent = t("pendingReturn"); $("hasStation").classList.add("hidden");
+  }
+  const taps = Object.values(s.taps || {}).sort((a, b) => String(b.time).localeCompare(String(a.time)));
+  $("sTaps").innerHTML = taps.length ? taps.map(x =>
+    `<div class="row" style="margin:0;padding:6px 0;border-bottom:1px solid #eee;justify-content:space-between">
+       <span>${t("visitor")} ••••${esc(String(x.card).slice(-4))}</span>
+       <span dir="ltr">${esc(String(x.time).replace("T", " "))}</span></div>`).join("") : t("noTaps");
+  renderSellerProducts(s.products);
+}
+async function saveProfile() {
+  const profile = { nameEn: $("pNameEn").value, nameAr: $("pNameAr").value, aboutEn: $("pAboutEn").value,
+    aboutAr: $("pAboutAr").value, placeEn: $("pPlaceEn").value, placeAr: $("pPlaceAr").value,
+    whatsapp: $("pWa").value.replace(/\D/g, ""), photo: $("pPhoto").value };
+  try { await db(`sellers/${session.id}/profile`, "PUT", profile); $("pMsg").textContent = t("saved"); }
+  catch (e) { $("pMsg").textContent = t("errNet"); }
+}
+async function renderSellerProducts(products) {
+  if (products === undefined) products = await db(`sellers/${session.id}/products`);
+  let html = "";
+  for (const [key, pr] of Object.entries(products || {})) {
+    html += `<div class="product">${pr.photo ? `<img src="${esc(pr.photo)}">` : ""}<div style="flex:1">
+      <b>${esc(pr.nameEn)}</b> / <b dir="rtl">${esc(pr.nameAr)}</b> · ${esc(pr.price)} ${t("aed")} ${pr.size ? "· " + esc(pr.size) : ""}
+      <div class="muted">${esc(pick(pr, "desc"))}</div>
+      <button class="red" style="padding:5px 10px;font-size:14px;margin-top:4px" onclick="delProduct('${key}')">${t("del")}</button></div></div>`;
+  }
+  $("sProductList").innerHTML = html;
+}
+async function addProduct() {
+  const pr = { nameEn: $("nNameEn").value, nameAr: $("nNameAr").value, descEn: $("nDescEn").value,
+    descAr: $("nDescAr").value, price: $("nPrice").value, size: $("nSize").value, photo: $("nPhoto").value };
+  if (!(pr.nameEn || pr.nameAr) || !pr.price) return $("nMsg").textContent = t("errProduct");
+  try {
+    await db(`sellers/${session.id}/products`, "POST", pr);
+    ["nNameEn","nNameAr","nDescEn","nDescAr","nPrice","nSize","nPhoto"].forEach(i => $(i).value = "");
+    $("nMsg").textContent = t("saved"); renderSellerProducts();
+  } catch (e) { $("nMsg").textContent = t("errNet"); }
+}
+// Seller asks to return: staff must confirm before the station is freed
+async function returnStation() {
+  if (!confirm(t("confirmReturn"))) return;
+  try {
+    const st = await db(`sellers/${session.id}/station`);
+    if (!st) return;
+    await db(`returnRequests/${st}`, "PUT", { seller: session.id, requested: new Date().toISOString() });
+    $("stMsg").textContent = t("pendingReturn"); loadSeller();
+  } catch (e) { $("stMsg").textContent = t("errNet"); }
+}
+
+// ---------- staff ----------
+function staffLogin() {
+  if ($("stCode").value !== STAFF_CODE) return $("stLoginMsg").textContent = t("errStaff");
+  sessionStorage.setItem("staff", "1"); $("stLoginMsg").textContent = "";
+  $("stLogin").classList.add("hidden"); $("stHome").classList.remove("hidden"); loadStaff();
+}
+function staffLogout() {
+  sessionStorage.removeItem("staff"); $("stHome").classList.add("hidden"); $("stLogin").classList.remove("hidden");
+}
+async function loadStaff() {
+  const stations = await db("stations") || {}, requests = await db("returnRequests") || {};
+  const pend = Object.entries(requests);
+  $("stPending").innerHTML = pend.length ? pend.map(([st, r]) =>
+    `<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:6px 0">
+       <span><b>${esc(st)}</b> · ${esc(r.seller)} · ${t("requestedAt")} <span dir="ltr">${esc(String(r.requested).slice(0, 16).replace("T", " "))}</span></span>
+       <button onclick="staffFree('${esc(st)}')">${t("confirmBtn")}</button></div>`).join("") : t("noPending");
+  const all = Object.entries(stations);
+  $("stStations").innerHTML = all.length ? all.map(([st, s]) =>
+    `<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:6px 0">
+       <span><b>${esc(st)}</b> · ${t("inUseBy")} ${esc(s.seller)}</span>
+       <button class="light" onclick="staffFree('${esc(st)}')">${t("freeBtn")}</button></div>`).join("") : t("noStations");
+}
+async function staffFree(st) {
+  const s = await db(`stations/${st}`);
+  if (s && s.seller) {
+    if ((await db(`sellers/${s.seller}/station`)) === st) await db(`sellers/${s.seller}/station`, "DELETE");
+    await db(`stationHistory/${st}`, "POST", { seller: s.seller, from: s.since || "", returned: new Date().toISOString() });
+  }
+  await db(`stations/${st}`, "DELETE");
+  await db(`returnRequests/${st}`, "DELETE");
+  loadStaff();
+}
+async function linkStation() {
+  const st = $("lStation").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^ST\d+$/.test(st)) return $("stMsg").textContent = t("errStation");
+  try {
+    const owner = await db(`stations/${st}/seller`);
+    if (owner && owner !== session.id) return $("stMsg").textContent = t("errStationTaken");
+    await db(`stations/${st}`, "PUT", { seller: session.id, since: new Date().toISOString() });
+    await db(`sellers/${session.id}/station`, "PUT", st);
+    $("lStation").value = ""; $("stMsg").textContent = t("linked"); loadSeller();
+  } catch (e) { $("stMsg").textContent = t("errNet"); }
+}
+async function delProduct(key) { await db(`sellers/${session.id}/products/${key}`, "DELETE"); renderSellerProducts(); }
+
+// ---------- start ----------
+applyLang();
+try {
+  session = JSON.parse(localStorage.getItem("session"));
+  if (session?.type === "visitor") { $("vLogin").classList.add("hidden"); $("vHome").classList.remove("hidden"); renderVisitor(); }
+  if (session?.type === "seller") { showTab("seller"); openSellerHome(session.id); }
+} catch (e) { session = null; }
+</script>
+</body>
+</html>
