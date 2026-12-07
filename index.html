@@ -224,6 +224,12 @@ const t = k => T[lang][k];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pick = (o, k) => (lang === "ar" ? (o[k + "Ar"] || o[k + "En"]) : (o[k + "En"] || o[k + "Ar"])) || "";
 
+// Google Drive share link -> image that opens directly in the page (no download)
+function imgUrl(u) {
+  u = String(u || "").trim();
+  const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/) || u.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : u;
+}
 async function db(path, method = "GET", body) {
   const r = await fetch(`${DB}/${path}.json`, { method, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!r.ok) throw new Error(r.status);
@@ -283,13 +289,13 @@ async function renderVisitor() {
   for (const id of ids) {
     const s = await db(`sellers/${id}`); if (!s) continue;
     const p = s.profile || {}, sname = pick(p, "name") || id;
-    html += `<div class="box">${p.photo ? `<img src="${esc(p.photo)}" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px">` : ""}
+    html += `<div class="box">${p.photo ? `<img src="${esc(imgUrl(p.photo))}" referrerpolicy="no-referrer" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px">` : ""}
       <h3>${esc(sname)}</h3><div class="muted">${esc(pick(p, "place"))} · ${t("savedOn")} ${esc(String(saved[id]).replace("T", " "))}</div>
       <p>${esc(pick(p, "about"))}</p>`;
     for (const pr of Object.values(s.products || {})) {
       const pname = pick(pr, "name");
       const wa = p.whatsapp ? `<a class="wa" target="_blank" href="https://wa.me/${esc(p.whatsapp)}?text=${encodeURIComponent(t("waMsg")(pname, sname, code))}">${t("order")}</a>` : "";
-      html += `<div class="product">${pr.photo ? `<img src="${esc(pr.photo)}">` : ""}<div>
+      html += `<div class="product">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer">` : ""}<div>
         <b>${esc(pname)}</b> ${pr.size ? "· " + esc(pr.size) : ""}<div>${esc(pick(pr, "desc"))}</div>
         <div><b>${esc(pr.price)} ${t("aed")}</b></div>${wa}</div></div>`;
     }
@@ -367,7 +373,7 @@ async function renderSellerProducts(products) {
   if (products === undefined) products = await db(`sellers/${session.id}/products`);
   let html = "";
   for (const [key, pr] of Object.entries(products || {})) {
-    html += `<div class="product">${pr.photo ? `<img src="${esc(pr.photo)}">` : ""}<div style="flex:1">
+    html += `<div class="product">${pr.photo ? `<img src="${esc(imgUrl(pr.photo))}" referrerpolicy="no-referrer">` : ""}<div style="flex:1">
       <b>${esc(pr.nameEn)}</b> / <b dir="rtl">${esc(pr.nameAr)}</b> · ${esc(pr.price)} ${t("aed")} ${pr.size ? "· " + esc(pr.size) : ""}
       <div class="muted">${esc(pick(pr, "desc"))}</div>
       <button class="red" style="padding:5px 10px;font-size:14px;margin-top:4px" onclick="delProduct('${key}')">${t("del")}</button></div></div>`;
