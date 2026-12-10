@@ -59,6 +59,7 @@
 // ------------------ the only setting (same for every station) ------------------
 const char* API_URL       = "https://liwaloop-ai.medhanitgeda41.workers.dev/station";   // LiwaLoop secure server
 const int   SETUP_BUTTON  = 0;                      // the BOOT button on the ESP32 board
+const bool  SCREEN_UPSIDE_DOWN = false;             // TURN THE DISPLAY: picture upside down in the case? -> true, then Upload again
 // ---------------------------------------------------------------------------------
 
 // saved in the ESP32's memory by Wi-Fi setup and pairing (not in this file)
@@ -82,7 +83,7 @@ const unsigned long STATS_EVERY_MS = 300000;          // send the numbers every 
 
 MFRC522 rfid(RC_SS, RC_RST);
 Arduino_DataBus* bus = new Arduino_ESP32SPI(TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, GFX_NOT_DEFINED, HSPI);
-Arduino_GFX* gfx = new Arduino_ILI9488_18bit(bus, TFT_RST, 1 /* landscape */, false);
+Arduino_GFX* gfx = new Arduino_ILI9488_18bit(bus, TFT_RST, SCREEN_UPSIDE_DOWN ? 3 : 1 /* landscape, or landscape turned 180 deg */, false);
 const int SW = 480, SH = 320;
 // colours (RGB565)
 const uint16_t C_DARK = 0x18C2, C_SAND = 0xF77B, C_GOLD = 0xCC47, C_TEAL = 0x144E, C_RED = 0xB123, C_WHITE = 0xFFDF, C_GREY = 0x8410, C_PANEL = 0x2945;

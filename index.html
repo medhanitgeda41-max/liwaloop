@@ -665,7 +665,7 @@ async function loadSeller() {
   renderMetrics(S.metrics);
   renderSellerProducts(S.products);
   sellerData = { name: pick(p, "name") || S.id, taps, allowed: S.allowed || {}, unread: S.unread || {},
-                 products: Object.values(S.products || {}), station: S.station || "" };
+                 products: Object.values(S.products || {}), station: S.station || "", metrics: S.metrics || null };
   if (openCard) sellerData.unread[openCard] = 0;
   renderPeople();
 }
@@ -1092,7 +1092,9 @@ function factsFor(D, now) {   // short summary sent to the AI for questions the 
     `Latest 30 visitors (code last 4, time): ${taps.slice(-30).map(x => `${String(x.card).slice(-4)} ${x.time}`).join("; ") || "none"}.`,
     `Visitors who allowed messages: ${Object.keys(D.allowed || {}).map(c => c.slice(-4)).join(", ") || "none"}. Unread messages: ${Object.values(D.unread || {}).reduce((a, b) => a + b, 0)}.`,
     `Products: ${(D.products || []).map(p => `${p.nameEn || p.nameAr} ${p.price} AED`).join("; ") || "none"}.`,
-    `Note: there is no sensor data yet (no count of people who stopped without tapping).`
+    D.metrics && D.metrics.today ? `Station sensor today: ${D.metrics.today.near} people passed close, ${D.metrics.today.stops} stopped (3+ seconds), average stay ${D.metrics.today.avgStaySec} s, ${D.metrics.today.savedPct ?? "?"}% of those who stopped saved the shop, busiest hour ${D.metrics.today.busiestHour ?? "unknown"}.`
+      + ` Last 7 days (date: passed/stopped/saved): ${(D.metrics.week || []).map(w => `${w.day}: ${w.near || 0}/${w.stops || 0}/${w.saves || 0}`).join(", ")}.`
+      : `Note: there is no sensor data yet (no count of people who stopped without tapping).`
   ].join("\n");
 }
 // ==ENGINE END==
@@ -1124,8 +1126,9 @@ async function askAI(textArg) {
   $("aiLog").insertAdjacentHTML("beforeend", `<div class="bubble me">${esc(text)}</div>`);
   if (!sellerData) await loadSeller();
   if (!sellerData) return;
+  // every question goes to the Groq AI (with this seller's facts). The quick built-in answer is only a backup
+  // if Groq can't be reached, and its chart/numbers card is shown under the AI's answer.
   const now = uaeNow(), a = answerQuestion(text, sellerData, now);
-  if (a) return aiSay(a.text, a.card, true, a.lang);
   const isAr = AR.test(text);
   const wait = document.createElement("div"); wait.className = "bubble them typing"; wait.textContent = isAr ? "أفكر…" : "Thinking…";
   $("aiLog").appendChild(wait); $("aiLog").scrollTop = $("aiLog").scrollHeight;
@@ -1133,17 +1136,33 @@ async function askAI(textArg) {
     const j = await api("ai", { question: text, lang: isAr ? "ar" : "en", facts: factsFor(sellerData, now) }, tok());
     wait.remove();
     if (!j.answer) throw new Error("empty");
-    aiSay(j.answer, null, true, isAr ? "ar" : "en");
+    aiSay(j.answer, a ? a.card : null, true, isAr ? "ar" : "en");
   } catch (e) {
     wait.remove();
-    aiSay(isAr ? "المساعد الذكي غير متاح الآن. جرّب سؤالًا مثل «كم زائر اليوم؟»" : "The smart assistant isn't reachable right now. Try “How many visitors today?”", null, true, isAr ? "ar" : "en");
+    if (a) return aiSay(a.text, a.card, true, a.lang);          // Groq not reachable -> built-in answer
+    const code = (e && (e.code || e.message)) || "";
+    const why = {
+      setup:   ["The AI key is missing on the server (Cloudflare secret GROQ_API_KEY).", "مفتاح الذكاء الاصطناعي غير موجود في الخادم (GROQ_API_KEY)."],
+      ai_key:  ["The AI key on the server is wrong or was replaced. Put the new Groq key in Cloudflare (GROQ_API_KEY).", "مفتاح الذكاء الاصطناعي في الخادم غير صحيح. ضع مفتاح Groq الجديد في Cloudflare."],
+      ai_busy: ["The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة."],
+      net:     ["No internet connection.", "لا يوجد اتصال بالإنترنت."],
+    }[code] || ["The smart assistant isn't reachable right now.", "المساعد الذكي غير متاح الآن."];
+    aiSay((isAr ? why[1] + " جرّب سؤالًا مثل «كم زائر اليوم؟»" : why[0] + " Try “How many visitors today?”"), null, true, isAr ? "ar" : "en");
   }
 }
 
 // ---- voice: speech-to-text (mobile Chrome / Safari) and text-to-speech ----
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false;
+let speechReady = false;
+function unlockSpeech() {        // iPhone/iPad only let a page talk after a tap: say "nothing" once during the tap
+  if (speechReady || !("speechSynthesis" in window)) return;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); speechReady = true; } catch (e) {}
+}
+document.addEventListener("click", unlockSpeech, { capture: true });
+const IN_APP_BROWSER = /FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|WhatsApp|Line\/|Telegram|; wv\)/i.test(navigator.userAgent);
 function toggleMic() {
+  if (IN_APP_BROWSER) return aiSay(lang === "ar" ? "افتح هذا الرابط في Safari (آيفون) أو Chrome (أندرويد) لاستخدام الميكروفون." : "Open this link in Safari (iPhone) or Chrome (Android) to use the microphone.", null, false);
   if (!SR) return aiSay(t("micNo"), null, false);
   if (listening) { rec && rec.stop(); return; }
   speechSynthesis && speechSynthesis.cancel();
@@ -1159,9 +1178,16 @@ function toggleMic() {
     }
     $("aiInput").value = (finalText + interim).trim();
   };
-  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") aiSay(t("micDenied"), null, false); };
+  rec.onerror = e => {
+    const ar = lang === "ar";
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") aiSay(t("micDenied"), null, false);
+    else if (e.error === "no-speech") aiSay(ar ? "لم أسمع شيئاً. اضغط 🎤 وتحدث مباشرة." : "I didn't hear anything. Tap 🎤 and speak right away.", null, false);
+    else if (e.error === "network") aiSay(ar ? "التعرف على الصوت يحتاج إلى الإنترنت." : "Voice typing needs internet.", null, false);
+    else if (e.error === "audio-capture") aiSay(ar ? "لا يوجد ميكروفون يعمل." : "No working microphone found.", null, false);
+    else if (e.error === "language-not-supported") aiSay(ar ? "هذه اللغة غير مدعومة في متصفحك. جرّب EN." : "This language isn't supported by your browser. Try the other language.", null, false);
+  };
   rec.onend = () => { listening = false; $("micBtn").classList.remove("live"); const q = $("aiInput").value.trim(); if (q) askAI(q); };
-  try { rec.start(); } catch (e) { listening = false; }
+  try { rec.start(); } catch (e) { listening = false; aiSay(t("micNo"), null, false); }
 }
 function speak(text, l) {
   if (!("speechSynthesis" in window)) return;
