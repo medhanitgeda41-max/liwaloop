@@ -150,34 +150,6 @@
     </div>
     <div id="stHome" class="hidden">
       <div class="box"><h2 data-t="pendingTitle"></h2><div id="stPending" class="muted"></div></div>
-      <div class="box"><h2>🧭 <span data-t="qTitle"></span></h2>
-        <div class="stats" id="qStats"></div>
-        <div class="two"><div><label data-t="qStages"></label><input id="qStages" type="number" min="1" max="10" inputmode="numeric"></div>
-          <div><label data-t="qModeSt"></label><input id="qModeSt" placeholder="ST01" autocapitalize="characters"></div></div>
-        <div class="row"><button class="light" onclick="saveQuestConfig()" data-t="save"></button>
-          <button onclick="setMode('quest')" data-t="qModeQuest"></button><button class="light" onclick="setMode('seller')" data-t="qModeSeller"></button></div>
-        <div class="msg" id="qCfgMsg"></div>
-        <div id="qModes" class="hint"></div>
-        <h3 style="margin-top:14px" data-t="qQuestions"></h3>
-        <div id="qList"></div>
-        <h3 style="margin-top:14px" id="qFormTitle" data-t="qAdd"></h3>
-        <input type="hidden" id="qId">
-        <div class="two"><div><label data-t="qEn"></label><input id="qEn"></div><div><label data-t="qAr"></label><input id="qAr" dir="rtl"></div></div>
-        <div class="two"><div><label data-t="qHintEn"></label><input id="qHintEn"></div><div><label data-t="qHintAr"></label><input id="qHintAr" dir="rtl"></div></div>
-        <div class="two"><div><label data-t="qFactEn"></label><input id="qFactEn"></div><div><label data-t="qFactAr"></label><input id="qFactAr" dir="rtl"></div></div>
-        <label data-t="qSeller"></label><select id="qSeller" style="width:100%;font-size:16px;padding:10px;border-radius:12px;border:1px solid #d9ccb8"></select>
-        <div class="row"><button onclick="saveQuestion()" data-t="save"></button><button class="ghost" onclick="clearQuestion()" data-t="qNew"></button></div>
-        <div class="msg" id="qMsg"></div>
-        <h3 style="margin-top:14px" data-t="wTitle"></h3>
-        <div class="two"><div><label data-t="qEn"></label><input id="wEn"></div><div><label data-t="qAr"></label><input id="wAr" dir="rtl"></div></div>
-        <label data-t="wOptions"></label>
-        <div class="two"><input id="wO0" placeholder="A"><input id="wO1" placeholder="B"></div>
-        <div class="two" style="margin-top:6px"><input id="wO2" placeholder="C"><input id="wO3" placeholder="D"></div>
-        <div class="two"><div><label data-t="wAnswer"></label><select id="wAnswer" style="width:100%;font-size:16px;padding:10px;border-radius:12px;border:1px solid #d9ccb8"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
-          <div><label data-t="wPrize"></label><div style="display:flex;gap:6px"><select id="wSeller" style="flex:1;font-size:16px;padding:10px;border-radius:12px;border:1px solid #d9ccb8"></select><input id="wDisc" type="number" value="5" style="width:70px"></div></div></div>
-        <div class="row"><button onclick="saveWeekly()" data-t="wPublish"></button></div>
-        <div class="msg" id="wMsg"></div><div id="wNow" class="hint"></div>
-      </div>
       <div class="box"><h2 data-t="resetTitle"></h2><p class="muted" data-t="resetHelp"></p>
         <label data-t="code"></label><input id="resetCode" placeholder="A3F21C09" autocapitalize="characters">
         <div class="row"><button onclick="staffResetPin()" data-t="resetBtn"></button></div><div class="msg" id="resetMsg"></div></div>
@@ -209,7 +181,6 @@
       <div class="box"><h2 data-t="vSavedTitle"></h2><p class="muted" id="vWho"></p>
         <div class="row"><button class="light" onclick="renderVisitor()" data-t="refresh"></button>
           <button class="ghost" onclick="logout()" data-t="logout"></button></div></div>
-      <div id="vQuest"></div>
       <div id="vList"></div>
     </div>
   </section>
@@ -272,6 +243,7 @@
           <div class="stat"><b id="sToday">0</b><span data-t="statToday"></span></div>
           <div class="stat"><b id="sAllowed">0</b><span data-t="statAllowed"></span></div>
         </div>
+        <div id="sMetrics"></div>
         <p><span data-t="yourStation"></span> <b id="sStation">-</b> · <span class="muted" id="sWhoAmI"></span></p>
         <div id="hasStation" class="row hidden" style="margin-top:0"><button class="red" onclick="returnStation()" data-t="returnBtn"></button></div>
         <div id="noStationBox" class="hidden">
@@ -294,18 +266,6 @@
             <div class="chatIn"><input id="sMsgIn" data-tp="typeMsg" onkeydown="if(event.key==='Enter')sellerSend()">
               <button onclick="sellerSend()" data-t="send"></button></div></div>
         </div>
-      </div>
-
-      <!-- quest -->
-      <div class="box"><h2>🧭 <span data-t="qTitle"></span></h2>
-        <div class="switch" id="sQuestSw" onclick="toggleSellerQuest()"><span class="knob"></span>
-          <div><b data-t="qJoin"></b><div class="hint" data-t="qJoinHelp"></div></div></div>
-        <div class="row"><label style="margin:0" data-t="qDiscount"></label><input id="sQuestDisc" type="number" min="5" max="50" style="width:90px" inputmode="numeric"> %
-          <button class="light" onclick="saveSellerQuest()" data-t="save"></button></div>
-        <div class="msg" id="sQuestMsg"></div>
-        <h3 style="margin-top:14px" data-t="vCheckTitle"></h3>
-        <div class="row" style="margin-top:4px;flex-wrap:nowrap"><input id="vCheckCode" placeholder="LIWA-4821" autocapitalize="characters"><button onclick="checkVoucher()" data-t="vCheck"></button></div>
-        <div id="vCheckOut"></div>
       </div>
 
       <!-- profile -->
@@ -367,7 +327,7 @@ const T = {
    footer:"LiwaLoop · Built for Al Dhafra's small sellers",
    vLoginTitle:"See what you saved", vLoginHelp:"Enter your wristband code. The first time, choose a 6-digit PIN and keep it private.",
    code:"Wristband code", pin:"PIN", login:"Log in", logout:"Log out", register:"Create seller account",
-   scanBtn:"Scan", whereCode:"Your code is printed on your wristband and shown on the station screen when you tap. On Android, press Scan and hold the wristband to the back of your phone.",
+   scanBtn:"Scan", whereCode:"Your code is printed on your wristband. On Android, press Scan and hold the wristband to the back of your phone.",
    nfcHold:"Hold your wristband to the back of your phone…", nfcNo:"Scanning works in Chrome on Android. Please type the code.", nfcFail:"Could not read the wristband. Please type the code.",
    vSavedTitle:"Sellers you tapped at the festival", savedOn:"Saved", noSaved:"You have not tapped any seller yet.",
    order:"Order on WhatsApp", visitSite:"Visit website", allowChat:"Allow this seller to message me", allowHelp:"They will only see your wristband's last 4 characters, never your number.",
@@ -382,25 +342,11 @@ const T = {
    add:"Add product", del:"Delete", aed:"AED",
    errFill:"Please fill in the code and PIN.", errPin:"Wrong PIN.", errNoCard:"This wristband has not been tapped at a stall yet.",
    errPin6:"First time: please choose a 6-digit PIN.", errLocked:"Too many wrong tries. Please wait 15 minutes.", errAuth:"Please log in again.",
-   resetTitle:"Reset a wristband PIN", resetHelp:"Only when the owner shows you the wristband. Tap it on a station to see its code.", resetBtn:"Reset PIN", resetDone:"Done. The owner can choose a new PIN now.",
+   resetTitle:"Reset a wristband PIN", resetHelp:"Only when the owner shows you the wristband. Read the code printed on it, or scan it with an Android phone.", resetBtn:"Reset PIN", resetDone:"Done. The owner can choose a new PIN now.",
    pairTitle:"Add a station", pairHelp:"Switch the station on. After Wi-Fi setup it shows a 6-digit pair code. Type the station number from its sticker and that code.",
    pairStation:"Station number", pairCode:"Code on the station screen", pairBtn:"Pair station", pairDone:"is paired. It will show “ready” in a few seconds.",
    pairedTitle:"Paired stations", noPaired:"No stations paired yet.", unpairBtn:"Unpair", confirmUnpair:"Unpair {st}? It stops working until it is paired again.",
    errNoCode:"That code is wrong or expired. Check the station screen.",
-   qTitle:"Al Dhafra Quest", qJoin:"Join the quest", qJoinHelp:"Winners can get a discount at your stall. More families visit you.", qDiscount:"My discount",
-   errDiscount:"Choose a discount between 5% and 50%.", vCheckTitle:"Check a voucher", vCheck:"Check", errNoVoucher:"No voucher with this code for your stall.",
-   vValid:"Valid", vUsedAlready:"Already used", vExpired:"Expired", vWonBy:"Won by visitor", vUntil:"valid until", vMarkUsed:"Mark as used", vAfter:"This is a WhatsApp / after-festival order",
-   vMarked:"Marked as used ✓", errVUsed:"This voucher was already used.", errVExpired:"This voucher has expired.",
-   myQuest:"Al Dhafra Explorer", qStageOf:"Stage {a} of {b}", qFinished:"Quest complete!", qNotStarted:"Tap your wristband at the quest station to play.",
-   myVouchers:"My vouchers", vShow:"Show this code at the stall, or order on WhatsApp", vOrderWa:"Order on WhatsApp with this voucher", vNotUsed:"Not used", vUsedLabel:"Used",
-   waVoucher:(c,d)=>`Hello, I won a ${d}% LiwaLoop voucher (${c}) in the Al Dhafra Quest. I would like to order.`,
-   weekTitle:"Question of the week", weekRight:"Correct! A voucher was added to My vouchers.", weekRightNo:"Correct! Well done.", weekWrong:"Not this time. Try next week!", errAnswered:"You already answered this week.",
-   qStages:"Stages per game", qModeSt:"Station", qModeQuest:"Quest mode", qModeSeller:"Seller mode", qQuestions:"Questions", qAdd:"Add a question", qEdit:"Edit question",
-   qEn:"Question (English)", qAr:"Question (Arabic)", qHintEn:"Hint (English)", qHintAr:"Hint (Arabic)", qFactEn:"“Did you know?” (English)", qFactAr:"“Did you know?” (Arabic)",
-   qSeller:"Stall that holds the tokens", qNew:"New", qLink:"Link a token", qLinkHelp:"Now tap the token on station {st} within 2 minutes.", qDel:"Delete", qOn:"on", qOff:"off",
-   qTokens:"tokens", qNone:"No questions yet.", qPlayers:"players", qFinishedN:"finished", qVouchers:"vouchers", qUsed:"used", qUsedAfter:"used after festival",
-   wTitle:"Question of the week (on My Liwa)", wOptions:"Answers", wAnswer:"Right answer", wPrize:"Prize: stall and %", wPublish:"Publish", wNow:"Now live:", noStallChosen:"(no stall)",
-
    errSeller:"Enter your email and password.", errEmail:"Please enter a valid email address.", errPassShort:"Password must be at least 8 characters.",
    errExists:"An account with this email already exists. Please log in.",
    errNoSeller:"No account found. Please register first.", errPass:"Wrong password.", errNet:"No connection to the database.",
@@ -434,7 +380,7 @@ const T = {
    footer:"LiwaLoop · صُمّم لبائعي الظفرة",
    vLoginTitle:"شاهد ما حفظته", vLoginHelp:"أدخل رمز سوارك. في المرة الأولى اختر رقمًا سريًا من 6 أرقام ولا تشاركه مع أحد.",
    code:"رمز السوار", pin:"الرقم السري", login:"دخول", logout:"خروج", register:"إنشاء حساب بائع",
-   scanBtn:"مسح", whereCode:"الرمز مطبوع على سوارك ويظهر على شاشة الجهاز عند التمرير. على أندرويد اضغط مسح وقرّب السوار من ظهر الهاتف.",
+   scanBtn:"مسح", whereCode:"الرمز مطبوع على سوارك. على أندرويد اضغط مسح وقرّب السوار من ظهر الهاتف.",
    nfcHold:"قرّب سوارك من ظهر الهاتف…", nfcNo:"المسح يعمل في متصفح كروم على أندرويد. يرجى كتابة الرمز.", nfcFail:"تعذّرت قراءة السوار. يرجى كتابة الرمز.",
    vSavedTitle:"البائعون الذين زرتهم في المهرجان", savedOn:"تم الحفظ", noSaved:"لم تقم بزيارة أي بائع بعد.",
    order:"اطلب عبر واتساب", visitSite:"زيارة الموقع", allowChat:"اسمح لهذا البائع بمراسلتي", allowHelp:"يرى البائع آخر 4 رموز من سوارك فقط، ولا يرى رقمك.",
@@ -449,25 +395,11 @@ const T = {
    add:"إضافة المنتج", del:"حذف", aed:"درهم",
    errFill:"يرجى إدخال الرمز والرقم السري.", errPin:"الرقم السري غير صحيح.", errNoCard:"لم يتم استخدام هذا السوار عند أي كشك بعد.",
    errPin6:"في المرة الأولى: اختر رقمًا سريًا من 6 أرقام.", errLocked:"محاولات خاطئة كثيرة. يرجى الانتظار 15 دقيقة.", errAuth:"يرجى تسجيل الدخول مرة أخرى.",
-   resetTitle:"إعادة تعيين الرقم السري للسوار", resetHelp:"فقط عندما يُريك صاحب السوار سواره. مرّره على جهاز لترى رمزه.", resetBtn:"إعادة التعيين", resetDone:"تم. يمكن لصاحب السوار اختيار رقم سري جديد الآن.",
+   resetTitle:"إعادة تعيين الرقم السري للسوار", resetHelp:"فقط عندما يُريك صاحب السوار سواره. اقرأ الرمز المطبوع عليه، أو امسحه بهاتف أندرويد.", resetBtn:"إعادة التعيين", resetDone:"تم. يمكن لصاحب السوار اختيار رقم سري جديد الآن.",
    pairTitle:"إضافة جهاز", pairHelp:"شغّل الجهاز. بعد إعداد الواي فاي يظهر على شاشته رمز ربط من 6 أرقام. اكتب رقم الجهاز من الملصق وهذا الرمز.",
    pairStation:"رقم الجهاز", pairCode:"الرمز على شاشة الجهاز", pairBtn:"ربط الجهاز", pairDone:"تم ربطه. سيظهر «جاهز» على الجهاز خلال ثوانٍ.",
    pairedTitle:"الأجهزة المربوطة", noPaired:"لا توجد أجهزة مربوطة بعد.", unpairBtn:"إلغاء الربط", confirmUnpair:"إلغاء ربط {st}؟ سيتوقف عن العمل حتى يُربط من جديد.",
    errNoCode:"الرمز غير صحيح أو انتهت صلاحيته. تحقّق من شاشة الجهاز.",
-   qTitle:"مغامرة الظفرة", qJoin:"انضم إلى المغامرة", qJoinHelp:"يحصل الفائزون على خصم في كشكك، فيزورك المزيد من العائلات.", qDiscount:"نسبة الخصم",
-   errDiscount:"اختر خصمًا بين 5% و50%.", vCheckTitle:"تحقّق من قسيمة", vCheck:"تحقّق", errNoVoucher:"لا توجد قسيمة بهذا الرمز لكشكك.",
-   vValid:"صالحة", vUsedAlready:"مستخدمة من قبل", vExpired:"منتهية", vWonBy:"فاز بها الزائر", vUntil:"صالحة حتى", vMarkUsed:"تأكيد الاستخدام", vAfter:"هذا طلب عبر واتساب / بعد المهرجان",
-   vMarked:"تم التأكيد ✓", errVUsed:"تم استخدام هذه القسيمة من قبل.", errVExpired:"انتهت صلاحية هذه القسيمة.",
-   myQuest:"مستكشف الظفرة", qStageOf:"المرحلة {a} من {b}", qFinished:"أكملت المغامرة!", qNotStarted:"مرّر سوارك عند جهاز المغامرة لتبدأ اللعب.",
-   myVouchers:"قسائمي", vShow:"أظهر هذا الرمز عند الكشك، أو اطلب عبر واتساب", vOrderWa:"اطلب عبر واتساب بهذه القسيمة", vNotUsed:"غير مستخدمة", vUsedLabel:"مستخدمة",
-   waVoucher:(c,d)=>`مرحبًا، ربحت قسيمة خصم ${d}% من LiwaLoop (${c}) في مغامرة الظفرة. أرغب في الطلب.`,
-   weekTitle:"سؤال الأسبوع", weekRight:"إجابة صحيحة! أُضيفت قسيمة إلى قسائمك.", weekRightNo:"إجابة صحيحة! أحسنت.", weekWrong:"ليست هذه المرة. حاول الأسبوع القادم!", errAnswered:"أجبت هذا الأسبوع بالفعل.",
-   qStages:"عدد المراحل", qModeSt:"الجهاز", qModeQuest:"وضع المغامرة", qModeSeller:"وضع البائع", qQuestions:"الأسئلة", qAdd:"إضافة سؤال", qEdit:"تعديل السؤال",
-   qEn:"السؤال (إنجليزي)", qAr:"السؤال (عربي)", qHintEn:"تلميح (إنجليزي)", qHintAr:"تلميح (عربي)", qFactEn:"«هل تعلم؟» (إنجليزي)", qFactAr:"«هل تعلم؟» (عربي)",
-   qSeller:"الكشك الذي يحمل القطع", qNew:"جديد", qLink:"ربط قطعة", qLinkHelp:"مرّر القطعة الآن على الجهاز {st} خلال دقيقتين.", qDel:"حذف", qOn:"مفعّل", qOff:"متوقف",
-   qTokens:"قطع", qNone:"لا توجد أسئلة بعد.", qPlayers:"لاعبون", qFinishedN:"أكملوا", qVouchers:"قسائم", qUsed:"مستخدمة", qUsedAfter:"بعد المهرجان",
-   wTitle:"سؤال الأسبوع (في صفحة ليواي)", wOptions:"الإجابات", wAnswer:"الإجابة الصحيحة", wPrize:"الجائزة: الكشك والنسبة", wPublish:"نشر", wNow:"المنشور الآن:", noStallChosen:"(بدون كشك)",
-
    errSeller:"أدخل بريدك الإلكتروني وكلمة المرور.", errEmail:"يرجى إدخال بريد إلكتروني صحيح.", errPassShort:"يجب أن تكون كلمة المرور 8 أحرف على الأقل.",
    errExists:"يوجد حساب بهذا البريد. يرجى تسجيل الدخول.",
    errNoSeller:"لا يوجد حساب. يرجى التسجيل أولاً.", errPass:"كلمة المرور غير صحيحة.", errNet:"لا يوجد اتصال بقاعدة البيانات.",
@@ -533,7 +465,7 @@ async function api(action, data = {}, token) {
 }
 const ERR = { fill:"errFill", pin:"errPin", pin6:"errPin6", nocard:"errNoCard", locked:"errLocked", seller:"errSeller", email:"errEmail",
   passShort:"errPassShort", exists:"errExists", noseller:"errNoSeller", pass:"errPass", station:"errStation", taken:"errStationTaken",
-  product:"errProduct", nocode:"errNoCode", discount:"errDiscount", novoucher:"errNoVoucher", vused:"errVUsed", vexpired:"errVExpired", answered:"errAnswered", name:"errName", web:"errWeb", staff:"errStaff", notallowed:"notAllowed", auth:"errAuth" };
+  product:"errProduct", nocode:"errNoCode", name:"errName", web:"errWeb", staff:"errStaff", notallowed:"notAllowed", auth:"errAuth" };
 const errText = e => t(ERR[e && e.code] || "errNet");
 const tok = () => session && session.token;
 function expired() { if (session) { logout(); $("vMsg").textContent = $("sMsg").textContent = t("errAuth"); } }
@@ -569,8 +501,7 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll("[data-tp]").forEach(el => el.placeholder = t(el.dataset.tp));
   if (!micLangChosen) setMicLang(lang, true);
-  if (session?.type === "visitor" && visitorData) { drawVisitor(); if (questData) drawVisitorQuest(); }
-  if (staffQuest) drawStaffQuest();
+  if (session?.type === "visitor" && visitorData) drawVisitor();
   if (session?.type === "seller") { if (sellerHome) renderSellerProducts(sellerHome.products); renderChips(); }
 }
 function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); }
@@ -584,7 +515,7 @@ function showTab(which) {
   }
 }
 function logout() { session = null; localStorage.removeItem("session"); stopPolling(); visitorData = sellerData = sellerHome = null;
-  openCard = null; questData = null; $("vQuest").innerHTML = ""; $("aiLog").innerHTML = ""; $("sLog").innerHTML = ""; $("sThread").classList.add("hidden"); $("vList").innerHTML = "";
+  openCard = null; $("aiLog").innerHTML = ""; $("sLog").innerHTML = ""; $("sThread").classList.add("hidden"); $("vList").innerHTML = "";
   ["vHome","sHome"].forEach(i => $(i).classList.add("hidden"));
   ["vLogin","sLogin","sRegister"].forEach(i => $(i).classList.remove("hidden")); }
 
@@ -632,7 +563,6 @@ let visitorData = null;
 async function renderVisitor() {
   try { visitorData = await api("v.home", {}, tok()); } catch (e) { return; }
   drawVisitor();
-  loadVisitorQuest();
 }
 function drawVisitor() {
   const code = visitorData.code, list = visitorData.sellers;
@@ -732,14 +662,12 @@ async function loadSeller() {
   const recent = [...taps].sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 15);
   $("sTaps").innerHTML = recent.length ? recent.map(x =>
     `<div class="rowline"><span>${t("visitor")} ••••${esc(String(x.card).slice(-4))}</span><span dir="ltr">${esc(String(x.time).replace("T", " "))}</span></div>`).join("") : t("noTaps");
+  renderMetrics(S.metrics);
   renderSellerProducts(S.products);
   sellerData = { name: pick(p, "name") || S.id, taps, allowed: S.allowed || {}, unread: S.unread || {},
                  products: Object.values(S.products || {}), station: S.station || "" };
   if (openCard) sellerData.unread[openCard] = 0;
   renderPeople();
-  const q = S.quest || {};
-  $("sQuestSw").classList.toggle("on", !!q.on);
-  if (document.activeElement !== $("sQuestDisc")) $("sQuestDisc").value = q.discount || 15;
 }
 let openCard = null;
 function renderPeople() {
@@ -777,6 +705,29 @@ async function saveProfile() {
     whatsapp: $("pWa").value.replace(/\D/g, ""), website: web ? safeLink(web) : "", photo: $("pPhoto").value.trim() };
   try { await api("s.profile", { profile }, tok()); $("pMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; }
   catch (e) { $("pMsg").textContent = errText(e); }
+}
+// simple numbers from the station's ultrasonic sensor + wristband saves
+function renderMetrics(M) {
+  const el = $("sMetrics"); if (!el) return;
+  if (!M) { el.innerHTML = ""; return; }
+  const T = M.today, ar = document.documentElement.lang === "ar";
+  const L = ar ? { h: "اليوم عند كشكك", near: "مرّوا قريبًا", stops: "توقفوا", stay: "متوسط البقاء", saves: "حفظوا متجرك", pct: "من المتوقفين حفظوا", busy: "أكثر ساعة ازدحامًا", week: "آخر 7 أيام", none: "لا بيانات من الحساس بعد. تأكد أن المحطة متصلة.", sec: "ث" }
+                 : { h: "Today at your stall", near: "people passed close", stops: "stopped (3 s+)", stay: "average stay", saves: "saved your shop", pct: "of people who stopped saved you", busy: "busiest hour", week: "Last 7 days", none: "No sensor data yet. Make sure your station is on.", sec: "s" };
+  const max = Math.max(1, ...M.week.map(d => d.stops));
+  const hr = h => h == null ? "–" : `${h}:00–${(h + 1) % 24}:00`;
+  el.innerHTML = `<h3 style="margin-top:12px">📊 ${L.h}</h3>
+    ${T.near || T.stops ? `<div class="stats">
+      <div class="stat"><b>${T.near}</b><span>👣 ${L.near}</span></div>
+      <div class="stat"><b>${T.stops}</b><span>🧍 ${L.stops}</span></div>
+      <div class="stat"><b>${T.avgStaySec}${L.sec}</b><span>⏱️ ${L.stay}</span></div>
+      <div class="stat"><b>${T.saves}</b><span>💚 ${L.saves}</span></div></div>
+      <p class="muted">⭐ <b>${T.savedPct}%</b> ${L.pct} · 🔥 ${L.busy}: <b dir="ltr">${hr(T.busiestHour)}</b></p>` : `<p class="muted">${L.none}</p>`}
+    <h3 style="margin-top:10px">${L.week}</h3>
+    <div style="display:flex;gap:6px;align-items:flex-end;height:90px;margin:6px 0">${M.week.map(d => `<div style="flex:1;text-align:center;font-size:11px">
+      <div title="${d.stops} / ${d.saves}" style="height:${Math.round(d.stops / max * 60) + 4}px;background:var(--gold,#C8913A);border-radius:6px 6px 2px 2px;position:relative">
+      ${d.saves ? `<div style="position:absolute;bottom:0;left:0;right:0;height:${Math.round(Math.min(d.saves, d.stops || d.saves) / max * 60) + 2}px;background:var(--teal,#167A6B);border-radius:2px"></div>` : ""}</div>
+      <span dir="ltr">${d.day.slice(8)}/${d.day.slice(5, 7)}</span></div>`).join("")}</div>
+    <p class="muted" style="font-size:12px">🟧 ${ar ? "توقفوا" : "stopped"} · 🟩 ${ar ? "حفظوا" : "saved"}</p>`;
 }
 function renderSellerProducts(products) {
   let html = "";
@@ -834,9 +785,8 @@ async function loadStaff() {
     `<div class="rowline" style="align-items:center"><span><b>${esc(st)}</b> ✓</span>
        <button class="red" style="padding:6px 10px;font-size:13px" onclick="staffUnpair('${esc(st)}')">${t("unpairBtn")}</button></div>`).join("") : t("noPaired");
   const all = Object.entries(r.stations);
-  loadStaffQuest();
   $("stStations").innerHTML = all.length ? all.map(([st, s]) =>
-    `<div class="rowline" style="align-items:center"><span><b>${esc(st)}</b> · ${s.mode === "quest" ? "🧭 " + t("qModeQuest") : t("inUseBy") + " " + esc(s.seller || "-")}</span>
+    `<div class="rowline" style="align-items:center"><span><b>${esc(st)}</b> · ${t("inUseBy")} ${esc(s.seller)}</span>
        <button class="light" onclick="staffFree('${esc(st)}')">${t("freeBtn")}</button></div>`).join("") : t("noStations");
 }
 async function staffFree(st) { try { await staffCall("staff.free", { station: st }); } catch (e) {} loadStaff(); }
@@ -856,140 +806,6 @@ async function staffUnpair(st) {
   if (!confirm(t("confirmUnpair").replace("{st}", st))) return;
   try { await staffCall("staff.unpair", { station: st }); } catch (e) {}
   loadStaff();
-}
-
-
-// ================= AL DHAFRA QUEST (website) =================
-let questData = null;
-async function loadVisitorQuest() {
-  try { questData = await api("v.quest", {}, tok()); } catch (e) { return; }
-  drawVisitorQuest();
-}
-const fill = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
-function drawVisitorQuest() {
-  const d = questData, q = d.quest; let h = "";
-  h += `<div class="box ai"><h2>🏆 ${t("myQuest")}</h2>`;
-  if (!q) h += `<p class="muted">${t("qNotStarted")}</p>`;
-  else {
-    h += `<p class="muted" style="margin:0 0 8px">${q.finished ? t("qFinished") : fill("qStageOf", { a: Math.min(q.stage + 1, q.total), b: q.total })}</p>`;
-    h += `<div class="chips">${q.done.map(x => `<span class="chip">✓ ${esc(lang === "ar" ? (x.ar || x.en) : x.en)}</span>`).join("")}</div>`;
-    const facts = q.done.map(x => lang === "ar" ? (x.factAr || x.factEn) : x.factEn).filter(Boolean);
-    if (facts.length) h += `<p class="muted" style="margin-top:10px">💡 ${esc(facts[facts.length - 1])}</p>`;
-  }
-  h += `</div>`;
-  if (d.vouchers.length) {
-    h += `<div class="box"><h2>🎟️ ${t("myVouchers")}</h2>`;
-    for (const v of d.vouchers) {
-      const shop = (lang === "ar" ? (v.shopAr || v.shopEn) : (v.shopEn || v.shopAr)) || v.seller;
-      h += `<div style="border:2px dashed #c98a3f;border-radius:14px;padding:14px;margin-top:10px;background:#fffaf2;${v.used ? "opacity:.6" : ""}">
-        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:26px;color:var(--brown)">${esc(v.discount)}% OFF</b>
-        <span class="badge" style="background:${v.used ? "#888" : "var(--teal)"}">${v.used ? t("vUsedLabel") : t("vNotUsed")}</span></div>
-        <div style="font-weight:600">${esc(shop)}</div><div class="hint">${t("vShow")}</div>
-        <div dir="ltr" style="font:700 22px monospace;letter-spacing:2px;margin-top:4px">${esc(v.code)}</div>
-        <div class="hint">${t("vUntil")} <span dir="ltr">${esc(v.expires)}</span></div>
-        ${!v.used && v.whatsapp ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${esc(v.whatsapp)}?text=${encodeURIComponent(t("waVoucher")(v.code, v.discount))}">${t("vOrderWa")}</a>` : ""}</div>`;
-    }
-    h += `</div>`;
-  }
-  if (d.weekly) {
-    const w = d.weekly;
-    h += `<div class="box"><h2>🗓️ ${t("weekTitle")}</h2><p style="margin:0 0 8px">${esc(lang === "ar" ? (w.ar || w.en) : w.en)}</p>`;
-    if (w.answered) h += `<p class="${w.correct ? "ok" : "muted"}">${w.correct ? t("weekRightNo") : t("weekWrong")}</p>`;
-    else h += `<div class="row" style="margin-top:0">${w.options.map((o, i) => `<button class="light" onclick="answerWeekly(${i})">${esc(lang === "ar" ? (o.ar || o.en) : o.en)}</button>`).join("")}</div>`;
-    h += `<div class="msg" id="weekMsg"></div></div>`;
-  }
-  $("vQuest").innerHTML = h;
-}
-async function answerWeekly(i) {
-  try { const r = await api("v.weekly", { choice: i }, tok()); await loadVisitorQuest();
-        $("weekMsg").innerHTML = `<span class="${r.correct ? "ok" : ""}">${r.correct ? (r.voucher ? t("weekRight") : t("weekRightNo")) : t("weekWrong")}</span>`; }
-  catch (e) { $("weekMsg").textContent = errText(e); }
-}
-// ---- seller ----
-async function toggleSellerQuest() {
-  const on = !$("sQuestSw").classList.contains("on");
-  try { await api("s.quest", { on, discount: +$("sQuestDisc").value || 15 }, tok()); $("sQuestSw").classList.toggle("on", on); $("sQuestMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; }
-  catch (e) { $("sQuestMsg").textContent = errText(e); }
-}
-async function saveSellerQuest() {
-  try { await api("s.quest", { on: $("sQuestSw").classList.contains("on"), discount: +$("sQuestDisc").value }, tok()); $("sQuestMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; }
-  catch (e) { $("sQuestMsg").textContent = errText(e); }
-}
-let checkedCode = "";
-async function checkVoucher() {
-  const code = $("vCheckCode").value.trim();
-  try {
-    const r = await api("s.voucher", { code }, tok()); checkedCode = r.code;
-    const state = r.used ? `<b style="color:#888">${t("vUsedAlready")}</b>` : r.expired ? `<b class="msg">${t("vExpired")}</b>` : `<b class="ok">✓ ${t("vValid")}: ${esc(r.discount)}%</b>`;
-    $("vCheckOut").innerHTML = `<div style="margin-top:10px;background:#e3f4ee;border-radius:12px;padding:12px">${state}
-      <div class="muted">${t("vWonBy")} ••••${esc(r.visitor)} · ${t("vUntil")} <span dir="ltr">${esc(r.expires)}</span></div>
-      ${!r.used && !r.expired ? `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="vAfter" style="width:auto"> ${t("vAfter")}</label>
-      <div class="row"><button style="background:var(--teal)" onclick="useVoucher()">${t("vMarkUsed")}</button></div>` : ""}</div>`;
-  } catch (e) { $("vCheckOut").innerHTML = `<div class="msg">${errText(e)}</div>`; }
-}
-async function useVoucher() {
-  try { await api("s.voucherUse", { code: checkedCode, after: $("vAfter").checked }, tok()); $("vCheckOut").innerHTML = `<p class="ok">${t("vMarked")}</p>`; }
-  catch (e) { $("vCheckOut").insertAdjacentHTML("beforeend", `<div class="msg">${errText(e)}</div>`); }
-}
-// ---- staff ----
-let staffQuest = null;
-async function loadStaffQuest() {
-  try { staffQuest = await staffCall("staff.quest", {}); } catch (e) { return; }
-  drawStaffQuest();
-}
-function drawStaffQuest() {
-  const d = staffQuest, s = d.stats;
-  $("qStats").innerHTML = [[s.players, "qPlayers"], [s.finished, "qFinishedN"], [s.used + " / " + s.vouchers, "qUsed"]].map(([n, k]) =>
-    `<div class="stat"><b>${esc(n)}</b><span>${t(k)}</span></div>`).join("") + `<div class="hint" style="grid-column:1/-1">${t("qUsedAfter")}: ${esc(s.usedAfter)}</div>`;
-  if (document.activeElement !== $("qStages")) $("qStages").value = d.config.stages;
-  $("qModes").textContent = Object.entries(d.modes).map(([st, m]) => `${st}: ${m === "quest" ? t("qModeQuest") : t("qModeSeller")}`).join(" · ");
-  const opts = `<option value="">${t("noStallChosen")}</option>` + d.sellers.map(x => `<option value="${esc(x.id)}">${esc(x.name)}${x.discount ? " (" + x.discount + "%)" : ""}</option>`).join("");
-  const keepQ = $("qSeller").value, keepW = $("wSeller").value;
-  $("qSeller").innerHTML = opts; $("qSeller").value = keepQ; $("wSeller").innerHTML = opts; $("wSeller").value = keepW;
-  $("qList").innerHTML = d.questions.length ? d.questions.map(q => `<div class="rowline" style="align-items:center;flex-wrap:wrap">
-      <span style="flex:1;min-width:180px"><b>${esc(q.en)}</b><br><span class="hint">${esc(q.ar)} · ${esc((d.sellers.find(x => x.id === q.seller) || {}).name || q.seller || "-")} · ${q.tokens} ${t("qTokens")}</span></span>
-      <span style="display:flex;gap:4px;flex-wrap:wrap"><button class="light" style="padding:6px 10px;font-size:13px" onclick="editQuestion('${esc(q.id)}')">✎</button>
-      <button style="padding:6px 10px;font-size:13px" onclick="linkToken('${esc(q.id)}')">📶 ${t("qLink")}</button>
-      <button class="red" style="padding:6px 10px;font-size:13px" onclick="delQuestion('${esc(q.id)}')">${t("qDel")}</button></span></div>`).join("") : `<p class="muted">${t("qNone")}</p>`;
-  const w = d.weekly;
-  $("wNow").textContent = w ? `${t("wNow")} ${w.en} (${(w.options || []).map(o => o.en).join(" / ")})` : "";
-}
-async function saveQuestConfig() {
-  try { await staffCall("staff.questConfig", { stages: +$("qStages").value }); $("qCfgMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; loadStaffQuest(); }
-  catch (e) { $("qCfgMsg").textContent = errText(e); }
-}
-async function setMode(mode) {
-  const station = $("qModeSt").value.trim().toUpperCase();
-  if (!/^ST\d+$/.test(station)) return $("qCfgMsg").textContent = t("errStation");
-  try { await staffCall("staff.mode", { station, mode }); $("qCfgMsg").innerHTML = `<span class="ok">${esc(station)}: ${t(mode === "quest" ? "qModeQuest" : "qModeSeller")} ✓</span>`; loadStaff(); }
-  catch (e) { $("qCfgMsg").textContent = errText(e); }
-}
-function clearQuestion() { ["qId", "qEn", "qAr", "qHintEn", "qHintAr", "qFactEn", "qFactAr"].forEach(i => $(i).value = ""); $("qSeller").value = ""; $("qFormTitle").textContent = t("qAdd"); }
-function editQuestion(id) {
-  const q = staffQuest.questions.find(x => x.id === id); if (!q) return;
-  $("qId").value = id; $("qEn").value = q.en; $("qAr").value = q.ar; $("qHintEn").value = q.hintEn; $("qHintAr").value = q.hintAr;
-  $("qFactEn").value = q.factEn; $("qFactAr").value = q.factAr; $("qSeller").value = q.seller; $("qFormTitle").textContent = t("qEdit");
-  $("qEn").scrollIntoView({ behavior: "smooth", block: "center" });
-}
-async function saveQuestion() {
-  const q = { en: $("qEn").value.trim(), ar: $("qAr").value.trim(), hintEn: $("qHintEn").value.trim(), hintAr: $("qHintAr").value.trim(),
-    factEn: $("qFactEn").value.trim(), factAr: $("qFactAr").value.trim(), seller: $("qSeller").value };
-  if (!q.en) return $("qMsg").textContent = t("qEn");
-  try { await staffCall("staff.qSave", { id: $("qId").value, q }); $("qMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; clearQuestion(); loadStaffQuest(); }
-  catch (e) { $("qMsg").textContent = errText(e); }
-}
-async function delQuestion(id) { if (!confirm(t("qDel") + "?")) return; try { await staffCall("staff.qDelete", { id }); } catch (e) {} loadStaffQuest(); }
-async function linkToken(id) {
-  const station = $("qModeSt").value.trim().toUpperCase();
-  if (!/^ST\d+$/.test(station)) { $("qModeSt").focus(); return $("qCfgMsg").textContent = t("errStation"); }
-  try { await staffCall("staff.qLink", { id, station }); $("qMsg").innerHTML = `<span class="ok">${fill("qLinkHelp", { st: station })}</span>`; setTimeout(loadStaffQuest, 20000); }
-  catch (e) { $("qMsg").textContent = errText(e); }
-}
-async function saveWeekly() {
-  const options = [0, 1, 2, 3].map(i => ({ en: $("wO" + i).value.trim(), ar: "" })).filter(o => o.en);
-  try { await staffCall("staff.weekly", { weekly: { en: $("wEn").value.trim(), ar: $("wAr").value.trim(), options, answer: +$("wAnswer").value, seller: $("wSeller").value, discount: +$("wDisc").value } });
-        $("wMsg").innerHTML = `<span class="ok">${t("saved")}</span>`; loadStaffQuest(); }
-  catch (e) { $("wMsg").textContent = errText(e); }
 }
 
 // ==ENGINE START==
