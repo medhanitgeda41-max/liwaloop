@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2b1d12">
+<meta name="theme-color" content="#1E2541">
 <title>LiwaLoop · Al Dhafra</title>
 <style>
+  /* fonts kept in the repo (fonts/ folder, SIL Open Font License) */
+  @font-face { font-family:"Reem Kufi"; font-weight:600; font-display:swap; src:url("fonts/reem-kufi-arabic-600-normal.woff2") format("woff2"); unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+  @font-face { font-family:"Reem Kufi"; font-weight:600; font-display:swap; src:url("fonts/reem-kufi-latin-600-normal.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
+  @font-face { font-family:"Reem Kufi"; font-weight:700; font-display:swap; src:url("fonts/reem-kufi-arabic-700-normal.woff2") format("woff2"); unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+  @font-face { font-family:"Reem Kufi"; font-weight:700; font-display:swap; src:url("fonts/reem-kufi-latin-700-normal.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
+  @font-face { font-family:"Readex Pro"; font-weight:400; font-display:swap; src:url("fonts/readex-pro-arabic-400-normal.woff2") format("woff2"); unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+  @font-face { font-family:"Readex Pro"; font-weight:400; font-display:swap; src:url("fonts/readex-pro-latin-400-normal.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
+  @font-face { font-family:"Readex Pro"; font-weight:500; font-display:swap; src:url("fonts/readex-pro-arabic-500-normal.woff2") format("woff2"); unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+  @font-face { font-family:"Readex Pro"; font-weight:500; font-display:swap; src:url("fonts/readex-pro-latin-500-normal.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
+  @font-face { font-family:"Readex Pro"; font-weight:600; font-display:swap; src:url("fonts/readex-pro-arabic-600-normal.woff2") format("woff2"); unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+  @font-face { font-family:"Readex Pro"; font-weight:600; font-display:swap; src:url("fonts/readex-pro-latin-600-normal.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
   :root { --sand:#f5ecdd; --sand2:#ead9bd; --brown:#7a4a22; --brown2:#5a3416; --ink:#26201a; --muted:#6f655b;
           --card:#fffdf9; --line:#eadfcd; --teal:#178a73; --red:#b3261e; --radius:16px; }
   * { box-sizing: border-box; }
@@ -113,6 +124,97 @@
   .about b { display:block; margin-bottom:2px; color:var(--brown2); }
   @media (max-width:620px){ .about { grid-template-columns:1fr; } }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:10px 0 30px; }
+
+
+  /* ================= LiwaLoop "festival night" look =================
+     indigo night sky, Sadu madder red, saffron lantern light, palm green.
+     Panels are wool with a stitched edge; photos are taped on like a scrapbook. */
+  :root { --night:#1E2541; --night2:#283158; --wool:#FBF4E8; --madder:#9B2A1F; --madder2:#7A1F17; --saffron:#E9A23B;
+          --palm:#2F6B4A; --ink:#2B1D14; --thread:#CDB896; --muted:#6E5E4E; --line:#E6D8C0; --brown:#9B2A1F; --brown2:#7A1F17;
+          --teal:#2F6B4A; --red:#B3261E; --sand:#F3E7D3; --sand2:#EEDDC2; --card:#FBF4E8; }
+  html { background:var(--night); }
+  body { font-family:"Readex Pro", system-ui, Tahoma, Arial, sans-serif; font-size:16px; line-height:1.55; color:var(--ink);
+         background:var(--night) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23F6E7C8'%3E%3Ccircle cx='12' cy='18' r='1'/%3E%3Ccircle cx='92' cy='40' r='.8'/%3E%3Ccircle cx='140' cy='110' r='1.1'/%3E%3Ccircle cx='54' cy='128' r='.7'/%3E%3Ccircle cx='120' cy='8' r='.6'/%3E%3C/g%3E%3C/svg%3E"); }
+  h1, h2, h3, .brand, .tabs button { font-family:"Reem Kufi", "Readex Pro", Tahoma, sans-serif; }
+  a { color:var(--madder); }
+
+  /* hero: a real Liwa photo fading into the night, with taped photos */
+  .hero { min-height:0; padding:18px 20px 56px; background-color:var(--night2); background-image:var(--bg); background-position:center 60%; background-size:cover; background-repeat:no-repeat; color:#FFF8EC; }
+  .hero::after { background:linear-gradient(180deg, rgba(30,37,65,.55) 0%, rgba(30,37,65,.35) 40%, rgba(30,37,65,.92) 88%, var(--night) 100%); }
+  .topbar { max-width:1040px; }
+  .brand { font-size:24px; font-weight:700; letter-spacing:.5px; }
+  .brand svg { width:40px; height:24px; } .brand svg circle { stroke:var(--saffron); }
+  .pill { background:transparent; border:1.5px dashed rgba(255,248,236,.6); backdrop-filter:none; font-weight:600; }
+  .heroGrid { max-width:1040px; margin:34px auto 0; display:grid; grid-template-columns:1.05fr .95fr; gap:28px; align-items:center; }
+  .heroText { margin:0; max-width:none; }
+  .heroText h1 { font-size:clamp(34px, 5.2vw, 56px); line-height:1.08; font-weight:700; margin:0; text-shadow:0 2px 18px rgba(10,12,30,.45); }
+  .scribble { display:block; width:min(300px, 70%); height:18px; margin:8px 0 14px; }
+  [dir=rtl] .scribble { transform:scaleX(-1); }
+  .heroText p { font-size:17px; max-width:470px; opacity:1; color:#F4E9D6; }
+  .steps { gap:10px; margin-top:20px; }
+  .steps span { background:var(--wool); color:var(--madder2); border:0; backdrop-filter:none; font-weight:600; font-size:13.5px;
+                border-radius:4px; padding:7px 12px 7px 14px; position:relative; box-shadow:0 2px 0 rgba(0,0,0,.25); }
+  .steps span::before { content:""; position:absolute; inset:3px; border:1px dashed rgba(155,42,31,.45); border-radius:2px; pointer-events:none; }
+  .steps span:nth-child(2) { transform:rotate(-1.5deg); } .steps span:nth-child(3) { transform:rotate(1deg); }
+
+  .collage { position:relative; height:330px; }
+  .snap { position:absolute; background:#fff; padding:8px 8px 30px; box-shadow:0 14px 30px rgba(5,8,25,.45); }
+  .snap i { display:block; width:100%; height:100%; background:#3a2a20 center/cover no-repeat; }
+  .snap b { position:absolute; left:0; right:0; bottom:6px; text-align:center; font:600 13px "Reem Kufi", Tahoma, sans-serif; color:var(--ink); }
+  .snap::before { content:""; position:absolute; top:-12px; left:50%; width:76px; height:24px; margin-left:-38px; background:rgba(233,214,170,.78);
+                  transform:rotate(-4deg); box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .snap.s1 { width:58%; height:210px; left:2%; top:10px; transform:rotate(-5deg); }
+  .snap.s2 { width:50%; height:185px; right:0; top:0; transform:rotate(4deg); }
+  .snap.s3 { width:52%; height:170px; left:26%; top:150px; transform:rotate(-1.5deg); z-index:2; }
+  .snap.s3::before { transform:rotate(3deg); }
+  @media (max-width:760px) {
+    .heroGrid { grid-template-columns:1fr; margin-top:22px; gap:18px; }
+    .collage { height:230px; }
+    .snap.s1 { height:150px; } .snap.s2 { height:135px; } .snap.s3 { height:125px; top:100px; }
+  }
+
+  /* Sadu band */
+  .sadu { height:16px; background-repeat:repeat-x; background-size:32px 16px;
+          background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%232B1D14'/%3E%3Crect width='32' height='3' fill='%23E9A23B'/%3E%3Crect y='13' width='32' height='3' fill='%23E9A23B'/%3E%3Cpath d='M0 13 L8 3 L16 13 Z' fill='%239B2A1F'/%3E%3Cpath d='M16 13 L24 3 L32 13 Z' fill='%23FBF4E8'/%3E%3Ccircle cx='8' cy='10' r='1.3' fill='%23FBF4E8'/%3E%3Ccircle cx='24' cy='10' r='1.3' fill='%239B2A1F'/%3E%3C/svg%3E"); }
+
+  main { max-width:780px; margin:22px auto 0; padding:0 16px 40px; }
+  .tabs { background:transparent; box-shadow:none; padding:0; gap:8px; }
+  .tabs button { background:rgba(251,244,232,.08); color:#F4E9D6; border:1.5px dashed rgba(244,233,214,.35); border-radius:6px; font-size:16px; padding:11px 6px; }
+  .tabs button.on { background:var(--wool); color:var(--madder2); border:1.5px solid var(--wool); box-shadow:inset 0 -5px 0 var(--saffron); }
+
+  /* panels: wool with a stitched edge */
+  .box { position:relative; background:var(--wool); border:0; border-radius:6px; padding:22px 22px 20px; margin:16px 0;
+         box-shadow:0 10px 26px rgba(5,8,25,.35); }
+  .box::before { content:""; position:absolute; inset:7px; border:1.5px dashed rgba(155,42,31,.28); border-radius:3px; pointer-events:none; }
+  .box > * { position:relative; }
+  h2 { font-size:22px; font-weight:700; color:var(--madder2); margin-bottom:12px; } h3 { font-size:17px; }
+  label { color:var(--muted); font-weight:500; font-size:13.5px; }
+  input, textarea, select { background:#fff; border:1.5px solid var(--thread); border-radius:6px; }
+  input:focus, textarea:focus, select:focus { outline:3px solid rgba(233,162,59,.55); border-color:var(--saffron); }
+  button { background:var(--madder); border-radius:6px; font-weight:600; }
+  button:hover { background:var(--madder2); }
+  button:focus-visible, a:focus-visible { outline:3px solid var(--saffron); outline-offset:2px; }
+  button.light { background:var(--sand2); color:var(--madder2); } button.ghost { color:var(--madder); border:1.5px dashed var(--thread); }
+  .stat { background:#F3E7D3; border-radius:6px; } .stat b { color:var(--madder); font-family:"Reem Kufi", sans-serif; }
+  .muted { color:var(--muted); }
+  .cover, .product img { border-radius:4px; }
+
+  /* the assistant panel: madder red cloth */
+  .box.ai { background:var(--madder2); color:#FFF6E8; }
+  .box.ai::before { border-color:rgba(255,236,200,.35); }
+  .ai h2 { color:#FFF6E8; } .ai .me { background:var(--saffron); color:var(--ink); }
+  .mic { background:var(--saffron); color:var(--ink); }
+  .chat { background:#FFFBF4; border-radius:6px; }
+
+  /* about Al Dhafra: three columns on the night sky, hand-drawn icons */
+  .about { margin-top:26px; gap:0; }
+  .about div { background:transparent; border:0; border-radius:0; color:#E9DDC8; padding:6px 18px 10px; font-size:14.5px; }
+  .about div + div { border-inline-start:1.5px dashed rgba(244,233,214,.25); }
+  .about b { color:#FFF6E8; font:700 18px "Reem Kufi", Tahoma, sans-serif; margin:6px 0 4px; }
+  .about svg { width:42px; height:42px; fill:none; stroke:var(--saffron); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  @media (max-width:620px){ .about div + div { border-inline-start:0; border-top:1.5px dashed rgba(244,233,214,.25); padding-top:14px; } }
+  footer { color:#BFB3A0; } .credits { font-size:11.5px; color:#9C927F; margin-top:6px; } .credits a { color:#BFB3A0; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
@@ -126,12 +228,17 @@
     </div>
     <button class="pill" id="langBtn" onclick="toggleLang()">العربية</button>
   </div>
-  <div class="heroText">
-    <h1 data-t="heroTitle"></h1>
-    <p data-t="heroText"></p>
-    <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
+  <div class="heroGrid">
+    <div class="heroText">
+      <h1 data-t="heroTitle"></h1>
+      <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 40 4, 70 15, 110 9 S 180 3, 215 10 S 270 14, 297 6" fill="none" stroke="#E9A23B" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <p data-t="heroText"></p>
+      <div class="steps"><span data-t="step1"></span><span data-t="step2"></span><span data-t="step3"></span></div>
+    </div>
+    <div class="collage" id="collage" aria-hidden="true"></div>
   </div>
 </div>
+<div class="sadu"></div>
 
 <main>
   <div class="tabs">
@@ -303,18 +410,32 @@
   </section>
 
   <!-- ================= ABOUT AL DHAFRA ================= -->
-  <div class="about" style="margin-top:18px">
-    <div><b data-t="ab1t"></b><span data-t="ab1"></span></div>
-    <div><b data-t="ab2t"></b><span data-t="ab2"></span></div>
-    <div><b data-t="ab3t"></b><span data-t="ab3"></span></div>
+  <div class="about">
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44 C 23 34, 25 24, 24 16" /><path d="M24 16 C 18 9, 10 9, 5 13 M24 16 C 30 9, 38 9, 43 13 M24 16 C 20 10, 19 5, 21 2 M24 16 C 28 10, 30 6, 33 4 M24 16 C 16 15, 10 20, 9 25 M24 16 C 32 15, 38 20, 39 25"/></svg><b data-t="ab1t"></b><span data-t="ab1"></span></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 C 24 10, 22 14, 20 16 M24 4 C 25 10, 28 14, 30 17"/><ellipse cx="17" cy="24" rx="5" ry="7"/><ellipse cx="30" cy="25" rx="5" ry="7"/><ellipse cx="23" cy="35" rx="5" ry="7"/></svg><b data-t="ab2t"></b><span data-t="ab2"></span></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 24 c 0 -6 5 -10 10 -10 c 6 0 11 4 11 10 c 0 6 -5 10 -11 10 c -5 0 -10 -4 -10 -10 Z"/><path d="M31 24 c 0 -6 -5 -10 -10 -10 c -6 0 -11 4 -11 10 c 0 6 5 10 11 10 c 5 0 10 -4 10 -10 Z"/></svg><b data-t="ab3t"></b><span data-t="ab3"></span></div>
   </div>
-  <footer><span data-t="footer"></span><br>© 2026 LiwaLoop. All rights reserved.</footer>
+  <div class="sadu"></div>
+  <footer><span data-t="footer"></span><br>© 2026 LiwaLoop. All rights reserved.<div class="credits" id="photoCredits"></div></footer>
 </main>
 
 <script>
 // ------------------ CHANGE THESE ------------------
 const API_URL = "https://liwaloop-ai.medhanitgeda41.workers.dev/";   // your LiwaLoop secure server (Cloudflare Worker)
 const BG_IMAGE = "";             // optional: link to your own Al Dhafra / Liwa photo (JPG). Empty = drawn dunes.
+// Real photos around the page (free licences, from Wikimedia Commons). Swap in your own festival photos any time:
+// put the JPG in the repo (e.g. photos/stall.jpg) and write "photos/stall.jpg" as src.
+const PHOTOS = [
+  { src: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_International_Festival.jpg?width=900", en: "Liwa festival", ar: "مهرجان ليوا",
+    credit: "Liwa International Festival", page: "https://commons.wikimedia.org/wiki/File:Liwa_International_Festival.jpg" },
+  { src: "https://commons.wikimedia.org/wiki/Special:FilePath/Emirati_Ajwa_date.jpg?width=900", en: "Liwa dates", ar: "تمور ليوا",
+    credit: "Emirati Ajwa date – Ahmed1251985", page: "https://commons.wikimedia.org/wiki/File:Emirati_Ajwa_date.jpg" },
+  { src: "https://commons.wikimedia.org/wiki/Special:FilePath/Liwa_Oasis_-_panoramio_(1).jpg?width=900", en: "Liwa Oasis", ar: "واحة ليوا",
+    credit: "Liwa Oasis – Xiaotong Gao, CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:Liwa_Oasis_-_panoramio_(1).jpg" },
+  { src: "https://commons.wikimedia.org/wiki/Special:FilePath/Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg?width=900", en: "Dhafeer Fort palms", ar: "نخيل قلعة ظفير",
+    credit: "Palm trees around Dhafeer Fort, Liwa", page: "https://commons.wikimedia.org/wiki/File:Palm_trees_around_Dhafeer_Fort,_Liwa_01.jpg" },
+];
+const HERO_PHOTO = PHOTOS[2].src; // big photo behind the title (Liwa Oasis dunes)
 // --------------------------------------------------
 
 const T = {
@@ -366,7 +487,7 @@ const T = {
    errStationTaken:"This station is registered to another seller. Please contact LiwaLoop staff.",
    msgTitle:"Messages", msgHelp:"Visitors who allowed messages appear here. Tap one to chat.", noPeople:"No visitor has allowed messages yet.",
    typeMsg:"Write a message…", send:"Send", notAllowed:"This visitor has turned off messages.", you:"You",
-   aiTitle:"Ask LiwaLoop", aiHelp:"Speak or type, in English or Arabic.", aiPlaceholder:"e.g. How many visitors today?", ask:"Ask",
+   aiTitle:"Ask LiwaLoop", aiHelp:"Ask anything: your visitors, sales ideas, posts, translations… Speak or type, English or Arabic.", aiPlaceholder:"Ask me anything…", ask:"Ask",
    speakAnswers:"Read answers aloud", micNo:"Voice input works in Chrome on Android and Safari on iPhone. You can type instead.",
    micDenied:"Please allow the microphone for this site in your browser settings.",
    aiHello:"Hi! Ask me about your visitors, like “how many people saved me today?” or “كم زائر اليوم؟”",
@@ -419,7 +540,7 @@ const T = {
    errStationTaken:"هذا الجهاز مسجّل لبائع آخر. يرجى التواصل مع موظفي LiwaLoop.",
    msgTitle:"الرسائل", msgHelp:"يظهر هنا الزوار الذين سمحوا بالمراسلة. اضغط على أحدهم للمحادثة.", noPeople:"لم يسمح أي زائر بالمراسلة بعد.",
    typeMsg:"اكتب رسالة…", send:"إرسال", notAllowed:"أوقف هذا الزائر الرسائل.", you:"أنت",
-   aiTitle:"اسأل LiwaLoop", aiHelp:"تحدّث أو اكتب بالعربية أو الإنجليزية.", aiPlaceholder:"مثال: كم زائر اليوم؟", ask:"اسأل",
+   aiTitle:"اسأل LiwaLoop", aiHelp:"اسأل أي شيء: زوارك، أفكار للبيع، منشورات، ترجمة… تحدّث أو اكتب بالعربية أو الإنجليزية.", aiPlaceholder:"اسألني أي شيء…", ask:"اسأل",
    speakAnswers:"قراءة الإجابات بصوت", micNo:"الإدخال الصوتي يعمل في كروم على أندرويد وسفاري على آيفون. يمكنك الكتابة بدلاً من ذلك.",
    micDenied:"يرجى السماح باستخدام الميكروفون لهذا الموقع من إعدادات المتصفح.",
    aiHello:"مرحبًا! اسألني عن زوارك، مثل «كم شخص حفظني اليوم؟» أو “How many visitors today?”",
@@ -491,7 +612,14 @@ function dunesSvg() {
   <g transform='translate(760 330)'><path d='M0 0 c6-14 22-16 30-6 c6-10 18-10 24 0 l10 0 l6 -10 l6 2 l-4 12 l0 26 l-5 0 l-2-16 l-26 0 l-2 16 l-5 0 l0-16 l-26 0 l-2 16 l-5 0z'/></g></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-$("hero").style.setProperty("--bg", BG_IMAGE ? `url("${BG_IMAGE}")` : dunesSvg());
+$("hero").style.setProperty("--bg", `url("${(BG_IMAGE || HERO_PHOTO).replace(/"/g, "%22")}"), ${dunesSvg()}`);
+function drawCollage() {
+  const snap = (p, k) => `<div class="snap s${k}"><i style="background-image:url('${p.src.replace(/'/g, "%27")}')"></i><b>${esc(lang === "ar" ? p.ar : p.en)}</b></div>`;
+  $("collage").innerHTML = snap(PHOTOS[0], 1) + snap(PHOTOS[3], 2) + snap(PHOTOS[1], 3);
+  $("photoCredits").innerHTML = (lang === "ar" ? "الصور: " : "Photos: ") + PHOTOS.map(p => `<a href="${p.page}" target="_blank" rel="noopener">${esc(p.credit)}</a>`).join(", ") + " (Wikimedia Commons)";
+}
+drawCollage();
+
 
 // ---------- language ----------
 function applyLang() {
@@ -504,7 +632,7 @@ function applyLang() {
   if (session?.type === "visitor" && visitorData) drawVisitor();
   if (session?.type === "seller") { if (sellerHome) renderSellerProducts(sellerHome.products); renderChips(); }
 }
-function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); }
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); drawCollage(); }
 function showTab(which) {
   for (const s of ["visitor", "seller", "staff"]) {
     $(s).classList.toggle("hidden", which !== s);
@@ -1103,8 +1231,8 @@ function factsFor(D, now) {   // short summary sent to the AI for questions the 
 let micLang = "en", micLangChosen = false;
 function setMicLang(l, auto) { micLang = l; if (!auto) micLangChosen = true; $("micEn").classList.toggle("on", l === "en"); $("micAr").classList.toggle("on", l === "ar"); }
 function renderChips() {
-  const chips = lang === "ar" ? ["كم زائر اليوم؟", "من آخر زائر؟", "أكثر ساعة زحمة؟", "قارن اليوم بأمس", "هل عندي رسائل؟"]
-                              : ["How many visitors today?", "Who came last?", "Busiest hour?", "Compare with yesterday", "Any new messages?"];
+  const chips = lang === "ar" ? ["كم زائر اليوم؟", "أكثر ساعة زحمة؟", "اكتب منشور إنستغرام لمتجري", "كيف أجذب زبائن أكثر؟", "هل عندي رسائل؟"]
+                              : ["How many visitors today?", "Busiest hour?", "Write an Instagram post for my shop", "How can I get more customers?", "Any new messages?"];
   $("aiChips").innerHTML = chips.map(c => `<button class="chip" onclick="askAI(${esc(JSON.stringify(c))})">${esc(c)}</button>`).join("");
 }
 function cardHtml(card) {
@@ -1120,6 +1248,7 @@ function aiSay(text, card, speakIt = true, l) {
   $("aiLog").scrollTop = $("aiLog").scrollHeight;
   if (speakIt && $("speakOn").checked) speak(text, l || (AR.test(text) ? "ar" : "en"));
 }
+let aiHistory = [];                 // this chat's earlier questions and answers (kept on the phone, cleared on reload)
 async function askAI(textArg) {
   const text = (textArg ?? $("aiInput").value).trim(); if (!text) return;
   $("aiInput").value = "";
@@ -1133,9 +1262,10 @@ async function askAI(textArg) {
   const wait = document.createElement("div"); wait.className = "bubble them typing"; wait.textContent = isAr ? "أفكر…" : "Thinking…";
   $("aiLog").appendChild(wait); $("aiLog").scrollTop = $("aiLog").scrollHeight;
   try {
-    const j = await api("ai", { question: text, lang: isAr ? "ar" : "en", facts: factsFor(sellerData, now) }, tok());
+    const j = await api("ai", { question: text, lang: isAr ? "ar" : "en", facts: factsFor(sellerData, now), history: aiHistory.slice(-8) }, tok());
     wait.remove();
     if (!j.answer) throw new Error("empty");
+    aiHistory.push({ role: "user", content: text }, { role: "assistant", content: j.answer }); aiHistory = aiHistory.slice(-12);
     aiSay(j.answer, a ? a.card : null, true, isAr ? "ar" : "en");
   } catch (e) {
     wait.remove();
