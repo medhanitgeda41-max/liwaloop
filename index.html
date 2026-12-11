@@ -338,6 +338,7 @@
             <button onclick="askAI()" data-t="ask"></button>
           </div>
         </div>
+        <div class="muted" id="voiceStatus" style="min-height:20px;margin-top:6px;font-weight:500" aria-live="polite"></div>
         <div class="chips" id="aiChips"></div>
         <div class="row" style="margin-top:8px"><label class="muted" style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500">
           <input type="checkbox" id="speakOn" checked style="width:auto"> <span data-t="speakAnswers"></span></label></div>
@@ -490,7 +491,7 @@ const T = {
    aiTitle:"Ask LiwaLoop", aiHelp:"Ask anything: your visitors, sales ideas, posts, translations… Speak or type, English or Arabic.", aiPlaceholder:"Ask me anything…", ask:"Ask",
    speakAnswers:"Read answers aloud", micNo:"Voice input works in Chrome on Android and Safari on iPhone. You can type instead.",
    micDenied:"Please allow the microphone for this site in your browser settings.",
-   aiHello:"Hi! Ask me about your visitors, like “how many people saved me today?” or “كم زائر اليوم؟”",
+   aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the Liwa festival with LiwaLoop (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", staffTab:"الموظفون",
    heroTitle:"خذ الظفرة معك إلى البيت", heroText:"مرّر سوارك عند أكشاك البائعين المحليين في المهرجان. احتفظ بكل بائع أعجبك، واطلب منه مرة أخرى، وتواصل معه بعد مغادرتك ليوا.",
@@ -543,10 +544,10 @@ const T = {
    aiTitle:"اسأل LiwaLoop", aiHelp:"اسأل أي شيء: زوارك، أفكار للبيع، منشورات، ترجمة… تحدّث أو اكتب بالعربية أو الإنجليزية.", aiPlaceholder:"اسألني أي شيء…", ask:"اسأل",
    speakAnswers:"قراءة الإجابات بصوت", micNo:"الإدخال الصوتي يعمل في كروم على أندرويد وسفاري على آيفون. يمكنك الكتابة بدلاً من ذلك.",
    micDenied:"يرجى السماح باستخدام الميكروفون لهذا الموقع من إعدادات المتصفح.",
-   aiHello:"مرحبًا! اسألني عن زوارك، مثل «كم شخص حفظني اليوم؟» أو “How many visitors today?”",
+   aiHello:"مرحبًا، أنا نور! اسألني أي شيء: زوارك، أفكار، منشورات، ترجمة… اضغط 🎤 وتحدث بالعربية أو الإنجليزية.",
    waMsg:(p,s,c)=>`مرحبًا ${s}، حفظت منتج ${p} في مهرجان ليوا عبر LiwaLoop (الرمز ${c}). أرغب في الطلب.` }
 };
-let lang = localStorage.getItem("lang") || "en";
+let lang = "en";                   // the site always opens in English; the العربية button switches for this visit
 let session = null;   // {type:"visitor", code, token} or {type:"seller", id, token}
 
 const $ = id => document.getElementById(id);
@@ -632,7 +633,7 @@ function applyLang() {
   if (session?.type === "visitor" && visitorData) drawVisitor();
   if (session?.type === "seller") { if (sellerHome) renderSellerProducts(sellerHome.products); renderChips(); }
 }
-function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); drawCollage(); }
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); }
 function showTab(which) {
   for (const s of ["visitor", "seller", "staff"]) {
     $(s).classList.toggle("hidden", which !== s);
@@ -1246,11 +1247,14 @@ function cardHtml(card) {
 function aiSay(text, card, speakIt = true, l) {
   $("aiLog").insertAdjacentHTML("beforeend", `<div class="bubble them">${esc(text)}</div>${cardHtml(card)}`);
   $("aiLog").scrollTop = $("aiLog").scrollHeight;
-  if (speakIt && $("speakOn").checked) speak(text, l || (AR.test(text) ? "ar" : "en"));
+  if (speakIt && $("speakOn").checked) return speak(text, l || (AR.test(text) ? "ar" : "en"));
+  return Promise.resolve();
 }
+const isStallQuestion = q => /visit|tap|save|today|yesterday|hour|busy|people|customer|sensor|station|message|week|زائر|زوار|مرّر|حفظ|اليوم|أمس|ساعة|زحم|ناس|زبائن|رسائل|أسبوع/i.test(q);
 let aiHistory = [];                 // this chat's earlier questions and answers (kept on the phone, cleared on reload)
 async function askAI(textArg) {
   const text = (textArg ?? $("aiInput").value).trim(); if (!text) return;
+  if (textArg === undefined) stopSpeaking();
   $("aiInput").value = "";
   $("aiLog").insertAdjacentHTML("beforeend", `<div class="bubble me">${esc(text)}</div>`);
   if (!sellerData) await loadSeller();
@@ -1262,72 +1266,178 @@ async function askAI(textArg) {
   const wait = document.createElement("div"); wait.className = "bubble them typing"; wait.textContent = isAr ? "أفكر…" : "Thinking…";
   $("aiLog").appendChild(wait); $("aiLog").scrollTop = $("aiLog").scrollHeight;
   try {
-    const j = await api("ai", { question: text, lang: isAr ? "ar" : "en", facts: factsFor(sellerData, now), history: aiHistory.slice(-8) }, tok());
+    const body = { question: text, lang: (isAr || lang === "ar") ? "ar" : "en", facts: factsFor(sellerData, now).slice(0, 7500),
+                   history: aiHistory.slice(-8).map(m => ({ role: m.role, content: m.content.slice(0, 500) })) };
+    let j; try { j = await api("ai", body, tok()); } catch (e1) { if (["auth", "setup", "ai_key"].includes(e1 && e1.code)) throw e1; await new Promise(r => setTimeout(r, 900)); j = await api("ai", body, tok()); }
     wait.remove();
     if (!j.answer) throw new Error("empty");
     aiHistory.push({ role: "user", content: text }, { role: "assistant", content: j.answer }); aiHistory = aiHistory.slice(-12);
-    aiSay(j.answer, a ? a.card : null, true, isAr ? "ar" : "en");
+    return aiSay(j.answer, a && isStallQuestion(text) ? a.card : null, true, AR.test(j.answer) ? "ar" : "en");
   } catch (e) {
     wait.remove();
-    if (a) return aiSay(a.text, a.card, true, a.lang);          // Groq not reachable -> built-in answer
     const code = (e && (e.code || e.message)) || "";
+    if (a && !["setup", "ai_key"].includes(code)) return aiSay(a.text + (isAr ? "\n(إجابة سريعة بدون الذكاء الاصطناعي)" : "\n(quick answer, the AI couldn't be reached)"), a.card, true, a.lang);
     const why = {
       setup:   ["The AI key is missing on the server (Cloudflare secret GROQ_API_KEY).", "مفتاح الذكاء الاصطناعي غير موجود في الخادم (GROQ_API_KEY)."],
       ai_key:  ["The AI key on the server is wrong or was replaced. Put the new Groq key in Cloudflare (GROQ_API_KEY).", "مفتاح الذكاء الاصطناعي في الخادم غير صحيح. ضع مفتاح Groq الجديد في Cloudflare."],
       ai_busy: ["The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة."],
       net:     ["No internet connection.", "لا يوجد اتصال بالإنترنت."],
-    }[code] || ["The smart assistant isn't reachable right now.", "المساعد الذكي غير متاح الآن."];
-    aiSay((isAr ? why[1] + " جرّب سؤالًا مثل «كم زائر اليوم؟»" : why[0] + " Try “How many visitors today?”"), null, true, isAr ? "ar" : "en");
+      auth:    ["Please log in again.", "سجّل الدخول مرة أخرى."],
+    }[code] || ["The AI couldn't answer (" + code + "). Try again.", "لم يستطع الذكاء الاصطناعي الرد (" + code + "). حاول مرة أخرى."];
+    return aiSay((isAr ? why[1] : why[0]), null, true, isAr ? "ar" : "en");
   }
 }
 
-// ---- voice: speech-to-text (mobile Chrome / Safari) and text-to-speech ----
+// =============== VOICE (like a voice chat) ===============
+// Tap 🎤 once: Noor listens; when you stop talking she understands (Groq Whisper, Arabic or English),
+// answers, speaks the answer in a natural voice (Groq Orpheus: Arabic "Noura" / English "Autumn"),
+// then listens again. Tap 🎤 (or ⏹) any time to stop. Typing still works too.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false;
-let speechReady = false;
-function unlockSpeech() {        // iPhone/iPad only let a page talk after a tap: say "nothing" once during the tap
-  if (speechReady || !("speechSynthesis" in window)) return;
-  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); speechReady = true; } catch (e) {}
-}
-document.addEventListener("click", unlockSpeech, { capture: true });
+const CAN_RECORD = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 const IN_APP_BROWSER = /FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|WhatsApp|Line\/|Telegram|; wv\)/i.test(navigator.userAgent);
-function toggleMic() {
-  if (IN_APP_BROWSER) return aiSay(lang === "ar" ? "افتح هذا الرابط في Safari (آيفون) أو Chrome (أندرويد) لاستخدام الميكروفون." : "Open this link in Safari (iPhone) or Chrome (Android) to use the microphone.", null, false);
-  if (!SR) return aiSay(t("micNo"), null, false);
-  if (listening) { rec && rec.stop(); return; }
-  speechSynthesis && speechSynthesis.cancel();
-  rec = new SR();
-  rec.lang = micLang === "ar" ? "ar-AE" : "en-US";
-  rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-  let finalText = "";
-  rec.onstart = () => { listening = true; $("micBtn").classList.add("live"); };
-  rec.onresult = e => {
-    let interim = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
-    }
-    $("aiInput").value = (finalText + interim).trim();
-  };
-  rec.onerror = e => {
-    const ar = lang === "ar";
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") aiSay(t("micDenied"), null, false);
-    else if (e.error === "no-speech") aiSay(ar ? "لم أسمع شيئاً. اضغط 🎤 وتحدث مباشرة." : "I didn't hear anything. Tap 🎤 and speak right away.", null, false);
-    else if (e.error === "network") aiSay(ar ? "التعرف على الصوت يحتاج إلى الإنترنت." : "Voice typing needs internet.", null, false);
-    else if (e.error === "audio-capture") aiSay(ar ? "لا يوجد ميكروفون يعمل." : "No working microphone found.", null, false);
-    else if (e.error === "language-not-supported") aiSay(ar ? "هذه اللغة غير مدعومة في متصفحك. جرّب EN." : "This language isn't supported by your browser. Try the other language.", null, false);
-  };
-  rec.onend = () => { listening = false; $("micBtn").classList.remove("live"); const q = $("aiInput").value.trim(); if (q) askAI(q); };
-  try { rec.start(); } catch (e) { listening = false; aiSay(t("micNo"), null, false); }
+const player = new Audio(); player.preload = "auto";
+let voiceOn = false, voiceState = "idle", stream = null, recorder = null, stopTimer = null, meter = null;
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+let audioReady = false;
+function unlockAudio() {             // phones only allow sound that starts from a tap: "warm up" the player during the tap
+  if (audioReady) return; audioReady = true;
+  try { player.src = SILENT_WAV; player.play().catch(() => {}); } catch (e) {}
+  try { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
 }
-function speak(text, l) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[•]/g, "").replace(/[😊📭]/g, ""));
-  u.lang = l === "ar" ? "ar-SA" : "en-US";
-  const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(l === "ar" ? "ar" : "en"));
-  if (v) u.voice = v;
-  u.rate = 1;
-  speechSynthesis.speak(u);
+document.addEventListener("click", unlockAudio, { capture: true });
+function setVoice(state) {
+  voiceState = state;
+  const b = $("micBtn"); if (!b) return;
+  b.classList.toggle("live", state === "listening");
+  b.textContent = { idle: "🎤", listening: "⏹", thinking: "⏳", speaking: "🔊" }[state] || "🎤";
+  const st = $("voiceStatus"); if (!st) return;
+  const ar = lang === "ar";
+  st.textContent = { idle: "", listening: ar ? "🎙️ أستمع… تحدّث الآن (اضغط ⏹ للإرسال والإيقاف)" : "🎙️ Listening… speak now (tap ⏹ to send and stop)",
+    thinking: ar ? "💭 أفكر…" : "💭 Thinking…", speaking: ar ? "🔊 نور تتكلم… (اضغط للإيقاف)" : "🔊 Noor is speaking… (tap to stop)" }[state] || "";
+}
+function stopVoice() {
+  voiceOn = false; clearTimeout(stopTimer);
+  try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch (e) {}
+  if (meter) { try { meter.ctx.close(); } catch (e) {} meter = null; }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  stopSpeaking(); setVoice("idle");
+}
+function toggleMic() {
+  unlockAudio();
+  if (voiceOn && voiceState === "listening" && recorder && recorder.state === "recording") { voiceOn = "last"; recorder.stop(); return; }   // ⏹ = send what I said, then stop
+  if (voiceOn) return stopVoice();
+  stopSpeaking();
+  if (IN_APP_BROWSER) return aiSay(lang === "ar" ? "افتح هذا الرابط في Safari (آيفون) أو Chrome (أندرويد) لاستخدام الميكروفون." : "Open this link in Safari (iPhone) or Chrome (Android) to use the microphone.", null, false);
+  if (!CAN_RECORD && !SR) return aiSay(t("micNo"), null, false);
+  voiceOn = true; listen();
+}
+async function listen() {
+  if (!voiceOn) return;
+  if (!CAN_RECORD) return listenBrowser();                 // old browsers: the browser's own speech typing
+  try {
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) { stopVoice(); return aiSay(t("micDenied"), null, false); }
+  const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || "";
+  const chunks = []; recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  let heard = false;
+  recorder.onstop = async () => {
+    if (meter) { try { meter.ctx.close(); } catch (e) {} meter = null; }
+    if (!voiceOn) return;
+    if (!heard) { stopVoice(); return; }                   // nobody spoke: end the voice chat quietly
+    setVoice("thinking");
+    const blob = new Blob(chunks, { type: recorder.mimeType || type || "audio/webm" });
+    try {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+      const j = await api("ai.hear", { audio: b64, mime: blob.type }, tok());
+      const q = (j.text || "").trim();
+      if (!q || q.length < 2) { setVoice("listening"); return listen(); }
+      if (j.language && /arab/i.test(j.language) && lang !== "ar") setMicLang("ar", true);
+      setVoice("thinking"); await askAI(q);
+      if (voiceOn === true) listen(); else stopVoice();
+    } catch (e) {
+      stopVoice();
+      const code = (e && (e.code || e.message)) || "";
+      aiSay(code === "ai_key" ? (lang === "ar" ? "مفتاح الذكاء الاصطناعي في الخادم غير صحيح." : "The AI key on the server is wrong.")
+          : code === "net" ? (lang === "ar" ? "لا يوجد اتصال بالإنترنت." : "No internet connection.")
+          : (lang === "ar" ? "لم أستطع سماعك جيداً. اضغط 🎤 وحاول مرة أخرى." : "I couldn't hear that well. Tap 🎤 and try again."), null, false);
+    }
+  };
+  // stop by itself after you finish talking (1.3 s of quiet), or after 30 s
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+    an.fftSize = 1024; src.connect(an); const data = new Uint8Array(an.fftSize); meter = { ctx };
+    let quietSince = Date.now(), floor = 4, loud = 0; const started = Date.now();
+    const loop = () => {
+      if (!meter || !recorder || recorder.state !== "recording") return;
+      an.getByteTimeDomainData(data); let sum = 0; for (const v of data) sum += (v - 128) * (v - 128);
+      const level = Math.sqrt(sum / data.length);                                  // how loud it is right now
+      if (Date.now() - started < 400) floor = Math.max(floor, level);              // learn the background noise first
+      if (level > Math.max(6, floor * 1.8 + 2)) { loud++; if (loud > 3) heard = true; quietSince = Date.now(); } else loud = 0;
+      const quiet = Date.now() - quietSince;
+      if ((heard && quiet > 2200) || (!heard && Date.now() - started > 10000) || Date.now() - started > 60000) { recorder.stop(); return; }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  } catch (e) { heard = true; stopTimer = setTimeout(() => recorder && recorder.state === "recording" && recorder.stop(), 8000); }
+  recorder.start(250); setVoice("listening");
+}
+function listenBrowser() {           // fallback: the browser's speech typing (Chrome / Safari)
+  const rec = new SR(); rec.lang = micLang === "ar" ? "ar-AE" : "en-US"; rec.interimResults = true; rec.continuous = false;
+  let finalText = "";
+  rec.onresult = e => { let interim = ""; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript; } $("aiInput").value = (finalText + interim).trim(); };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") aiSay(t("micDenied"), null, false); stopVoice(); };
+  rec.onend = async () => { const q = $("aiInput").value.trim(); if (!q || !voiceOn) return stopVoice(); setVoice("thinking"); await askAI(q); if (voiceOn) listenBrowser(); };
+  try { rec.start(); setVoice("listening"); } catch (e) { stopVoice(); }
+}
+
+// ---- speaking: natural Groq voice, split into short pieces (max 200 letters each) ----
+let speakToken = 0;
+function stopSpeaking() { speakToken++; try { player.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+function pieces(text) {
+  const clean = text.replace(/[*_#`>|•]/g, " ").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+/g, " ").trim();
+  const out = []; let cur = "";
+  for (const sen0 of (clean.match(/[^.!?؟،,;:]+[.!?؟،,;:]*/g) || [clean])) { const sen = sen0.trim(); if (!sen) continue;
+    if ((cur + " " + sen).trim().length <= 150) { cur = (cur + " " + sen).trim(); continue; }
+    if (cur) out.push(cur);
+    let rest = sen; while (rest.length > 150) { const cut = rest.lastIndexOf(" ", 150) > 50 ? rest.lastIndexOf(" ", 150) : 150; out.push(rest.slice(0, cut)); rest = rest.slice(cut).trim(); }
+    cur = rest;
+  }
+  if (cur) out.push(cur);
+  return out.slice(0, 20);
+}
+function playClip(b64) {
+  return new Promise(res => {
+    let done = false; const end = () => { if (!done) { done = true; res(); } };
+    player.onended = end; player.onerror = end; player.src = "data:audio/wav;base64," + b64;
+    player.play().catch(() => setTimeout(end, 50));
+    player.onloadedmetadata = () => { if (isFinite(player.duration)) setTimeout(end, player.duration * 1000 + 1500); };   // safety: never wait forever
+  });
+}
+async function speak(text, l) {
+  stopSpeaking(); const my = speakToken;
+  const parts = pieces(text); if (!parts.length) return;
+  if (voiceOn) setVoice("speaking");
+  const say = p => api("ai.say", { text: p, lang: l === "ar" ? "ar" : "en" }, tok()).catch(e => ({ failed: true, code: e && e.code }));
+  let next = say(parts[0]), groqDown = false;
+  for (let i = 0; i < parts.length; i++) {
+    const clip = groqDown ? { failed: true } : await next;
+    if (my !== speakToken) return;
+    next = !groqDown && i + 1 < parts.length ? say(parts[i + 1]) : null;     // get the next piece ready while this one plays
+    if (clip.failed) { if (["setup", "ai_key", "auth"].includes(clip.code)) groqDown = true; await browserSpeak(parts[i], l); }   // only this piece uses the phone's voice
+    else await playClip(clip.audio);
+    if (my !== speakToken) return;
+  }
+}
+function browserSpeak(text, l) {
+  return new Promise(res => {
+    if (!("speechSynthesis" in window)) return res();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}/gu, ""));
+    u.lang = l === "ar" ? "ar-SA" : "en-US";
+    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(l === "ar" ? "ar" : "en")); if (v) u.voice = v;
+    u.onend = res; u.onerror = res; speechSynthesis.speak(u);
+  });
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 
